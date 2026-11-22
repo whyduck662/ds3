@@ -38,4 +38,5 @@ Desktop.ini
 /Distributed_Systems_3.md
 /\[studocu.com\]*
 /tai-lieu-bao-cao-ds03.docx
-/docs/demo-ds03.md
+/docs/*
+!/docs/evidence/
