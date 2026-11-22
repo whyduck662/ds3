@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS03 — Hệ thống Mô phỏng Đặt xe Phân tán | Báo cáo Đồ án</title>
+  <style>
+    :root {
+      --bg-app: #eef2f7;
+      --bg-slide: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hover: #f1f5f9;
+      --bg-code: #0f172a;
+      --text-code: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-text: #1e40af;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --shadow-slide: 0 20px 50px -12px rgba(15, 23, 42, 0.14);
+      --shadow-card: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #060b16;
+      --bg-slide: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263449;
+      --bg-code: #020617;
+      --text-code: #e2e8f0;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-text: #93c5fd;
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.18);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.18);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.18);
+      --shadow-slide: 0 25px 60px -12px rgba(0, 0, 0, 0.6);
+      --shadow-card: 0 4px 14px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-slide);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand-pill {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .slide-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 4px;
+    }
+
+    .slide-tab {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .slide-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .slide-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px 72px;
+      overflow-y: auto;
+    }
+
+    .deck {
+      width: 100%;
+      max-width: 1320px;
+    }
+
+    .slide {
+      display: none;
+      background: var(--bg-slide);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-slide);
+      padding: 32px 38px;
+      min-height: 670px;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: slideFade 0.22s ease;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0.4; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header & Typography */
+    .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid var(--border-soft);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .slide-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .slide-badge {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slide-foot {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Grid Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-asym { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    .grid-asym-rev { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .tag-blue { background: var(--accent-soft); color: var(--accent-text); }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    pre.codebox {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      background: var(--bg-code);
+      color: var(--text-code);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      border: 1px solid #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Slide 1 Hero */
+    .hero-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 32px 36px;
+      border-radius: 18px;
+      box-shadow: 0 18px 36px -12px rgba(29, 78, 216, 0.38);
+    }
+
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      opacity: 0.94;
+      max-width: 820px;
+    }
+
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .member-card.m2 { border-left-color: var(--teal); }
+    .member-card.m3 { border-left-color: var(--purple); }
+
+    .member-role {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .member-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .member-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-top: 2px;
+    }
+
+    .member-scope {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .metric-lbl {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Slide 2 Challenges */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .challenge-item {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-slide);
+      margin-bottom: 9px;
+    }
+
+    .challenge-item:last-child { margin-bottom: 0; }
+    .challenge-head { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
+    .challenge-desc { font-size: 12.5px; color: var(--text-secondary); }
+
+    /* Slide 3 Interactive Architecture */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .arch-layer {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg-slide);
+    }
+
+    .arch-layer-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .arch-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .arch-node {
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-width: 130px;
+      flex: 1;
+    }
+
+    .arch-node:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .arch-node.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .arch-node small {
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .arch-node.mq-node {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 7px 10px;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .kv-k { font-weight: 700; color: var(--text-muted); }
+    .kv-v { color: var(--text-primary); }
+
+    /* Simulator Common UI */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .sim-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sim-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-slide);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sim {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-slide);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sim:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-sim.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-sim.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      color: #ffffff;
+    }
+
+    .btn-sim:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sim-step-counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Actor Strip in Simulators */
+    .actor-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .actor-box {
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 9px 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .actor-box.active-src {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .actor-box.active-dst {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      box-shadow: 0 0 0 2px var(--teal-soft);
+    }
+
+    .actor-box.crashed {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .actor-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .actor-sub {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .packet-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .packet-banner.warn { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .packet-banner.danger { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+    .packet-banner.success { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+
+    /* State Tables */
+    table.state-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.state-table th,
+    table.state-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+    }
+
+    table.state-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--bg-card);
+    }
+
+    .state-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* Race Lanes (Slide 5) */
+    .race-lanes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .lane-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--bg-card);
+    }
+
+    .lane-card.win { border-color: var(--teal); background: var(--teal-soft); }
+    .lane-card.lose { border-color: var(--red); background: var(--red-soft); }
+    .lane-card.lock { border-color: var(--amber); background: var(--amber-soft); }
+
+    /* Retry Ladder (Slide 6) */
+    .retry-ladder {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .ladder-step {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-slide);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .ladder-step.hot {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .ladder-step.dlq {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* Slide 7 Checklist & Copy */
+    .demo-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+
+    .demo-item:last-child { border-bottom: none; }
+
+    .copy-cmd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-slide);
+      color: var(--accent-text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-cmd:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Bottom Floating Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-slide);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .page-counter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3, .grid-4, .grid-asym, .grid-asym-rev, .race-lanes {
+        grid-template-columns: 1fr;
+      }
+      .actor-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .slide {
+        padding: 22px;
+        min-height: auto;
+      }
+      .topbar-left span.hide-sm {
+        display: none;
+      }
+    }
+
+    /* Print / Export PDF 16:9 */
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        display: block;
+      }
+      .topbar, .bottom-nav, .sim-controls, .copy-cmd {
+        display: none !important;
+      }
+      .stage {
+        display: block;
+        padding: 0;
+        overflow: visible;
+      }
+      .deck {
+        max-width: none;
+        width: 100%;
+      }
+      .slide {
+        display: flex !important;
+        width: 16in;
+        height: 9in;
+        min-height: 9in;
+        max-height: 9in;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0.42in 0.55in;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-pill">DS03</span>
+      <span class="hide-sm">Ride-Hailing Microservices</span>
+    </div>
+
+    <nav class="slide-tabs" id="slideTabs" aria-label="Chọn slide">
+      <button class="slide-tab active" data-go="0">1. Giới thiệu</button>
+      <button class="slide-tab" data-go="1">2. Thách thức</button>
+      <button class="slide-tab" data-go="2">3. Kiến trúc</button>
+      <button class="slide-tab" data-go="3">4. Saga (E01/E02)</button>
+      <button class="slide-tab" data-go="4">5. Concurrency (C01/C02)</button>
+      <button class="slide-tab" data-go="5">6. Fault Tolerance (E03)</button>
+      <button class="slide-tab" data-go="6">7. Bất biến &amp; Demo</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn-icon" id="btnTheme" title="Chuyển Light / Dark Mode">🌙 Dark</button>
+      <button class="btn-icon" id="btnFullscreen" title="Toàn màn hình (Phím F)">⛶ Fullscreen</button>
+      <button class="btn-icon" id="btnPrint" title="Xuất PDF chuẩn 16:9 (Ctrl+P)">🖨 PDF 16:9</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="deck">
+
+      <!-- ==================== SLIDE 1: HERO ==================== -->
+      <section class="slide active" id="slide-0">
+        <div class="hero-wrap">
+          <div class="hero-banner">
+            <div class="hero-kicker">Đồ án Môn học · Các Hệ Thống Phân Tán (Distributed Systems)</div>
+            <h1 class="hero-title">DS03 — Hệ thống Mô phỏng Đặt xe Phân tán</h1>
+            <p class="hero-sub">
+              Kiến trúc Microservices độc lập (Node.js 24 + TypeScript + Fastify 5 + PostgreSQL 16 + RabbitMQ 4.1)
+              giải quyết giao dịch phân tán với <strong>Saga Orchestration</strong>, <strong>Transactional Outbox/Inbox</strong>,
+              <strong>Fencing Token</strong> và <strong>Crash Recovery</strong>.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <div class="member-card">
+              <div class="member-role">Thành viên 1 (TV1)</div>
+              <div class="member-name">Tô Thanh Phương</div>
+              <div class="member-id">B23DCAT242</div>
+              <div class="member-scope"><code>identity-service</code> · <code>api-gateway</code> · <code>notification-service</code> · <code>web-ui</code> · Docker Compose &amp; E2E</div>
+            </div>
+            <div class="member-card m2">
+              <div class="member-role">Thành viên 2 (TV2)</div>
+              <div class="member-name">Nguyễn Tấn Dũng</div>
+              <div class="member-id">B23DCVT106</div>
+              <div class="member-scope"><code>trip-service</code> (Saga Orchestrator, Pricing, Reconciler) · <code>payment-service</code> (Tombstone, Chaos Mode)</div>
+            </div>
+            <div class="member-card m3">
+              <div class="member-role">Thành viên 3 (TV3)</div>
+              <div class="member-name">Hà Quốc Anh</div>
+              <div class="member-id">B23DCVT014</div>
+              <div class="member-scope"><code>driver-service</code> (Atomic Reserve, Heartbeat, Fencing) · <code>matching-service ×2</code> (Lease 15s) · Concurrency Tests</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="metric-card">
+              <div class="metric-val">15</div>
+              <div class="metric-lbl">Docker Containers độc lập</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">7</div>
+              <div class="metric-lbl">Microservices (Matching ×2)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">6</div>
+              <div class="metric-lbl">PostgreSQL DBs riêng biệt</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">7</div>
+              <div class="metric-lbl">Bất biến (Invariants I01–I07)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Điều khiển: Phím mũi tên <code>←</code> <code>→</code> hoặc <code>Space</code> · Phím <code>F</code> để Fullscreen</span>
+          <span>DS03 — Ride-Hailing Microservices</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: BÀI TOÁN & THÁCH THỨC ==================== -->
+      <section class="slide" id="slide-1">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Bối cảnh &amp; Bài toán Phân tán</div>
+            <h2 class="slide-title">Vì sao tách Microservices &amp; Database riêng lại khó?</h2>
+          </div>
+          <span class="slide-badge">Database-per-Service · Zero Shared DB</span>
+        </div>
+
+        <div class="slide-body grid-asym-rev">
+          <div class="card">
+            <div class="card-title">🚕 Luồng nghiệp vụ Đặt xe cốt lõi</div>
+            <div class="step-list">
+              <div class="step-row">
+                <span class="step-num">1</span>
+                <div><strong>Hành khách đặt chuyến:</strong> Chọn điểm đón/đến, tính giá cố định Haversine (<code>12.000đ + 10.000đ/km</code>).</div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">2</span>
+                <div><strong>Giữ tiền tạm (Authorize):</strong> Khoanh vùng số tiền trên ví/thẻ trước khi tìm tài xế.</div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">3</span>
+                <div><strong>Tìm &amp; Giữ chỗ tài xế (Reserve 30s):</strong> Lọc tài xế <code>AVAILABLE</code> gần nhất, giữ độc quyền 30 giây.</div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">4</span>
+                <div><strong>Xác nhận → Khởi hành (Pivot):</strong> Tài xế bấm <code>Accept</code> → <code>Start</code> (không thể hủy sau điểm này) → <code>Complete</code>.</div>
+              </div>
+              <div class="step-row">
+                <span class="step-num">5</span>
+                <div><strong>Thu tiền thật (Capture) &amp; Báo tin:</strong> Trừ tiền <code>CAPTURED</code>, mở khóa tài xế, gửi thông báo cả 2 bên.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚡ 5 Thách thức sống còn &amp; Giải pháp DS03</div>
+            <div class="challenge-item">
+              <div class="challenge-head">
+                <span>1. Không có ACID xuyên nhiều DB</span>
+                <span class="tag tag-blue">Saga + Outbox</span>
+              </div>
+              <div class="challenge-desc">Cấm 1 SQL transaction chạm cả <code>trip-db</code>, <code>payment-db</code>, <code>driver-db</code> → Dùng <strong>Saga Orchestration</strong> + <strong>Transactional Outbox</strong>.</div>
+            </div>
+            <div class="challenge-item">
+              <div class="challenge-head">
+                <span>2. Lỗi cục bộ (Partial Failure)</span>
+                <span class="tag tag-amber">Retry + Compensation</span>
+              </div>
+              <div class="challenge-desc"><code>payment-service</code> có thể sập đúng lúc hoàn thành chuyến → RabbitMQ <code>durable</code> + Retry 3 tầng (<code>1s/5s/15s</code>) + Reconciler 2s.</div>
+            </div>
+            <div class="challenge-item">
+              <div class="challenge-head">
+                <span>3. Tin nhắn lặp &amp; đến sai thứ tự</span>
+                <span class="tag tag-teal">Inbox + Tombstone</span>
+              </div>
+              <div class="challenge-desc">Broker chỉ đảm bảo <em>At-least-once</em>; lệnh <code>payment.void</code> có thể tới trước <code>payment.authorize</code> → Bảng <code>processed_messages</code> + <strong>Tombstone</strong>.</div>
+            </div>
+            <div class="challenge-item">
+              <div class="challenge-head">
+                <span>4. Tranh chấp đồng thời (Race Condition)</span>
+                <span class="tag tag-red">Atomic SQL + Lock</span>
+              </div>
+              <div class="challenge-desc">2 khách tranh 1 tài xế / 1 khách bấm đặt 10 lần → <code>WHERE status='AVAILABLE'</code> + <code>pg_advisory_xact_lock</code> + <code>Idempotency-Key</code>.</div>
+            </div>
+            <div class="challenge-item">
+              <div class="challenge-head">
+                <span>5. Lệch đồng hồ vật lý (Clock Skew)</span>
+                <span class="tag tag-purple">Fencing &amp; Version</span>
+              </div>
+              <div class="challenge-desc">Không dùng <code>occurredAt</code> để phân xử → Dùng bộ đếm đơn điệu <code>version</code>, <code>match_attempt</code>, <code>reservation_version</code>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 2 / 7 · Bài toán &amp; Thách thức Phân tán</span>
+          <span>Ràng buộc DS03: Zero Cross-DB Query</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: KIẾN TRÚC TỔNG THỂ ==================== -->
+      <section class="slide" id="slide-2">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Kiến trúc Hệ thống (Interactive Architecture Map)</div>
+            <h2 class="slide-title">15 Containers · Hybrid RESTful + Event-Driven · Matching ×2</h2>
+          </div>
+          <span class="slide-badge">👆 Bấm vào từng khối để xem chi tiết</span>
+        </div>
+
+        <div class="slide-body grid-asym">
+          <div class="arch-diagram">
+            <div class="arch-layer">
+              <div class="arch-layer-title">Tầng Biên &amp; Giao diện (Public Host Ports: :3000, :8080)</div>
+              <div class="arch-nodes">
+                <button class="arch-node selected" data-comp="webui">
+                  <span>🖥 web-ui (React 19)</span>
+                  <small>:3000 → Nginx :80 · Poll 2s</small>
+                </button>
+                <button class="arch-node" data-comp="gateway">
+                  <span>🛡 api-gateway</span>
+                  <small>:8080 · JWT · RBAC · Timeout 2s</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="arch-layer">
+              <div class="arch-layer-title">Tầng Nghiệp vụ (Private Docker Network: backend — 6 Business Services, 7 Containers)</div>
+              <div class="arch-nodes" style="margin-bottom:8px;">
+                <button class="arch-node" data-comp="identity">
+                  <span>🔐 identity-service</span>
+                  <small>:8081 · identity-db</small>
+                </button>
+                <button class="arch-node" data-comp="trip">
+                  <span>🧭 trip-service (Saga)</span>
+                  <small>:8083 · trip-db · Reconciler</small>
+                </button>
+                <button class="arch-node" data-comp="payment">
+                  <span>💳 payment-service</span>
+                  <small>:8085 · payment-db · Tombstone</small>
+                </button>
+              </div>
+              <div class="arch-nodes">
+                <button class="arch-node" data-comp="matching">
+                  <span>⚡ matching-service (×2)</span>
+                  <small>#1 &amp; #2 (:8084) · chung matching-db</small>
+                </button>
+                <button class="arch-node" data-comp="driver">
+                  <span>🚗 driver-service</span>
+                  <small>:8082 · driver-db · Heartbeat</small>
+                </button>
+                <button class="arch-node" data-comp="notification">
+                  <span>🔔 notification-service</span>
+                  <small>:8086 · notification-db</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="arch-layer">
+              <div class="arch-layer-title">Tầng Truyền thông Bất đồng bộ (Public UI :15672)</div>
+              <div class="arch-nodes">
+                <button class="arch-node mq-node" data-comp="rabbitmq">
+                  <span>🐇 RabbitMQ 4.1 Message Broker</span>
+                  <small>Exchanges: ride.commands (direct) · ride.events (topic) · ride.retry (1s/5s/15s) · ride.dlq</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:10px;">
+              <div class="card" style="padding:10px 12px;">
+                <div style="font-size:12.5px; font-weight:800; color:var(--accent);">🔄 Tại sao dùng Hybrid (REST + MQ)?</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">
+                  <strong>REST đồng bộ</strong> cho biên Client &amp; thao tác cần khóa tức thì (<code>/reserve</code>, <code>/confirm</code>, timeout 2s).
+                  <strong>RabbitMQ</strong> cho Saga dài hạn giúp tách rời thời gian (<code>payment</code> sập vẫn nhận hoàn thành chuyến).
+                </div>
+              </div>
+              <div class="card" style="padding:10px 12px;">
+                <div style="font-size:12.5px; font-weight:800; color:var(--teal);">👯 Tại sao có 2 container Matching?</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">
+                  Chạy kiểu <strong>Competing Consumers</strong> trên <code>matching.commands</code>: chia tải tìm xe song song,
+                  <strong>Lease 15s</strong> tự tiếp quản nếu 1 node sập, và tạo xung đột thật để test khóa dòng tại <code>driver-db</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card inspector" id="archInspector">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="tag tag-blue" id="insBadge">TV1 · Edge UI</span>
+                <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);" id="insPort">Host :3000</span>
+              </div>
+              <h3 id="insTitle" style="font-size:20px; font-weight:800; margin-top:8px;">web-ui (React 19 + Vite + Nginx)</h3>
+              <p id="insSummary" style="font-size:13px; color:var(--text-secondary); margin-top:6px;">
+                Giao diện đơn nhất phục vụ cả Passenger &amp; Driver. Tách phiên qua trình duyệt thường và ẩn danh.
+              </p>
+              <div class="kv-list" id="insKv"></div>
+            </div>
+            <div>
+              <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">Cơ chế kỹ thuật nổi bật</div>
+              <pre class="codebox" id="insCode"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 3 / 7 · Kiến trúc 15 Containers (Chỉ expose :3000, :8080, :15672 ra localhost)</span>
+          <span>Defense in Depth: Cấm /internal/* qua Gateway</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: SIMULATOR 1 - SAGA ==================== -->
+      <section class="slide" id="slide-3">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Mô phỏng Tương tác #1 · Giao dịch Phân tán</div>
+            <h2 class="slide-title">Saga Orchestration: Happy Path (E01) &amp; Compensation (E02)</h2>
+          </div>
+          <span class="slide-badge">Điểm chốt (Pivot): POST /trips/:id/start</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="sim-toolbar">
+            <div class="sim-tabs">
+              <button class="sim-tab active" data-saga-mode="e01">Luồng E01: Happy Path (8 bước)</button>
+              <button class="sim-tab" data-saga-mode="e02">Luồng E02: Hủy chuyến &amp; Bù trừ (6 bước)</button>
+            </div>
+            <div class="sim-controls">
+              <span class="sim-step-counter" id="sagaCounter">Bước 1 / 8</span>
+              <button class="btn-sim" id="sagaReset">⏮ Reset</button>
+              <button class="btn-sim" id="sagaPrev">◀ Trước</button>
+              <button class="btn-sim primary" id="sagaNext">Tiếp theo ▶</button>
+              <button class="btn-sim" id="sagaAuto">⏯ Auto</button>
+            </div>
+          </div>
+
+          <div class="actor-strip" id="sagaActors">
+            <div class="actor-box" data-actor="ui"><div class="actor-name">UI / Gateway</div><div class="actor-sub">:3000 / :8080</div></div>
+            <div class="actor-box" data-actor="trip"><div class="actor-name">trip-service</div><div class="actor-sub">Saga Orchestrator</div></div>
+            <div class="actor-box" data-actor="pay"><div class="actor-name">payment-service</div><div class="actor-sub">payment-db</div></div>
+            <div class="actor-box" data-actor="match"><div class="actor-name">matching (×2)</div><div class="actor-sub">matching-db</div></div>
+            <div class="actor-box" data-actor="driver"><div class="actor-name">driver-service</div><div class="actor-sub">driver-db</div></div>
+            <div class="actor-box" data-actor="noti"><div class="actor-name">notification</div><div class="actor-sub">ride.events (trip.*)</div></div>
+          </div>
+
+          <div class="packet-banner" id="sagaBanner">
+            <span id="sagaMsg">Khởi tạo...</span>
+            <span class="tag tag-blue" id="sagaChannel">HTTP / AMQP</span>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card">
+              <div class="card-title">📊 Trạng thái thực thể tại bước hiện tại</div>
+              <table class="state-table">
+                <thead>
+                  <tr><th>Service / Bảng</th><th>Trạng thái</th><th>Chi tiết quan trọng</th></tr>
+                </thead>
+                <tbody id="sagaTableBody"></tbody>
+              </table>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="card-title" id="sagaExplainTitle">🔍 Giải thích kỹ thuật</div>
+              <p id="sagaExplainText" style="font-size:13px; color:var(--text-secondary);"></p>
+              <pre class="codebox" id="sagaCode" style="flex:1;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 4 / 7 · Saga Orchestrator đặt tại trip-service</span>
+          <span>Bất biến I05: Chỉ CANCELLED khi đủ 3 ACK bù trừ; chỉ PAID sau CAPTURED</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: SIMULATOR 2 - RACE CONDITION ==================== -->
+      <section class="slide" id="slide-4">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Mô phỏng Tương tác #2 · Kiểm soát Đồng thời</div>
+            <h2 class="slide-title">Chống Race Condition: C01 (2 Khách / 1 Xe) &amp; C02 (10 Booking Song song)</h2>
+          </div>
+          <span class="slide-badge">Strong Consistency tại từng Service DB</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="sim-toolbar">
+            <div class="sim-tabs">
+              <button class="sim-tab active" data-race-mode="c01">Kịch bản C01: 2 Khách tranh 1 Tài xế (5 bước)</button>
+              <button class="sim-tab" data-race-mode="c02">Kịch bản C02: 10 Request song song &amp; Fencing Token (4 bước)</button>
+            </div>
+            <div class="sim-controls">
+              <span class="sim-step-counter" id="raceCounter">Bước 1 / 5</span>
+              <button class="btn-sim" id="raceReset">⏮ Reset</button>
+              <button class="btn-sim" id="racePrev">◀ Trước</button>
+              <button class="btn-sim primary" id="raceNext">Tiếp theo ▶</button>
+              <button class="btn-sim" id="raceAuto">⏯ Auto</button>
+            </div>
+          </div>
+
+          <div class="packet-banner" id="raceBanner">
+            <span id="raceMsg">...</span>
+            <span class="tag tag-amber" id="raceTag">Concurrency Control</span>
+          </div>
+
+          <div class="race-lanes" id="raceLanes"></div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card">
+              <div class="card-title" id="raceDbTitle">🗄 Trạng thái Khóa &amp; Database</div>
+              <table class="state-table">
+                <thead>
+                  <tr><th>Thành phần</th><th>Giá trị</th><th>Ý nghĩa</th></tr>
+                </thead>
+                <tbody id="raceTableBody"></tbody>
+              </table>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="card-title">💻 Cơ chế SQL &amp; Code bảo vệ</div>
+              <p id="raceExplainText" style="font-size:13px; color:var(--text-secondary);"></p>
+              <pre class="codebox" id="raceCode" style="flex:1;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 5 / 7 · Kiểm chứng tự động bằng npm.cmd run test:concurrency</span>
+          <span>Bất biến I01, I02, I03, I06</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: SIMULATOR 3 - CRASH RECOVERY ==================== -->
+      <section class="slide" id="slide-5">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Mô phỏng Tương tác #3 · Chịu lỗi &amp; Phục hồi</div>
+            <h2 class="slide-title">Failure Transparency: Sập Payment (E03) &amp; Matching Lease 15s</h2>
+          </div>
+          <span class="slide-badge">Crash-Recovery Model · Effectively-Once</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="sim-toolbar">
+            <div class="sim-tabs">
+              <button class="sim-tab active" data-crash-mode="e03">Kịch bản E03: Kill Payment giữa luồng (6 bước)</button>
+              <button class="sim-tab" data-crash-mode="lease">Matching #1 Sập: Lease 15s &amp; Retry 3 tầng (5 bước)</button>
+            </div>
+            <div class="sim-controls">
+              <span class="sim-step-counter" id="crashCounter">Bước 1 / 6</span>
+              <button class="btn-sim" id="crashReset">⏮ Reset</button>
+              <button class="btn-sim" id="crashPrev">◀ Trước</button>
+              <button class="btn-sim primary" id="crashNext">Tiếp theo ▶</button>
+              <button class="btn-sim" id="crashAuto">⏯ Auto</button>
+            </div>
+          </div>
+
+          <div class="actor-strip" id="crashActors"></div>
+
+          <div class="packet-banner" id="crashBanner">
+            <span id="crashMsg">...</span>
+            <span class="tag tag-red" id="crashTag">Fault Tolerance</span>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card">
+              <div class="card-title">📦 Trạng thái Hàng đợi, Outbox &amp; Service</div>
+              <table class="state-table">
+                <thead>
+                  <tr><th>Thành phần</th><th>Trạng thái</th><th>Ghi chú phục hồi</th></tr>
+                </thead>
+                <tbody id="crashTableBody"></tbody>
+              </table>
+              <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-soft);">
+                <div style="font-size:11.5px; font-weight:800; color:var(--text-muted);">CƠ CHẾ BOUNDED RETRY (KHÔNG DÙNG NACK REQUEUE=TRUE):</div>
+                <div class="retry-ladder" id="retryLadder">
+                  <span class="ladder-step">Queue chính</span>
+                  <span>→</span>
+                  <span class="ladder-step hot">.retry.1s</span>
+                  <span>→</span>
+                  <span class="ladder-step hot">.retry.5s</span>
+                  <span>→</span>
+                  <span class="ladder-step hot">.retry.15s</span>
+                  <span>→</span>
+                  <span class="ladder-step dlq">.dlq (Sau 3 lần / Lỗi schema)</span>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="card-title">🛠 Cơ chế chịu lỗi trong Code</div>
+              <p id="crashExplainText" style="font-size:13px; color:var(--text-secondary);"></p>
+              <pre class="codebox" id="crashCode" style="flex:1;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 6 / 7 · Forward Recovery (sau Pivot) &amp; Lease Takeover 15s</span>
+          <span>Bất biến I07: Chỉ ACK RabbitMQ sau khi DB COMMIT thành công</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: INVARIANTS & DEMO 9 BƯỚC ==================== -->
+      <section class="slide" id="slide-6">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker">Tổng kết Kiểm chứng &amp; Trình diễn</div>
+            <h2 class="slide-title">7 Bất biến Sống còn (I01–I07) &amp; Kịch bản 9 bước Demo</h2>
+          </div>
+          <span class="slide-badge">Sẵn sàng Bảo vệ · Spec §7.4</span>
+        </div>
+
+        <div class="slide-body grid-2">
+          <div class="card">
+            <div class="card-title">🛡 7 Bất biến Hệ thống (Invariants I01–I07)</div>
+            <table class="state-table">
+              <thead>
+                <tr><th>Mã</th><th>Cam kết Bất biến</th><th>Cơ chế bảo vệ thật</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="tag tag-blue">I01</span></td>
+                  <td>1 Tài xế tối đa 1 reservation/chuyến</td>
+                  <td><code>UPDATE drivers ... WHERE id=$3 AND status='AVAILABLE'</code></td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-blue">I02</span></td>
+                  <td>Không có 2 Trip cùng <code>ACCEPTED/IN_PROGRESS</code> cho 1 xe</td>
+                  <td>Fencing <code>confirm</code> (<code>reservation_id + version</code>) &amp; Trip CAS</td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-teal">I03</span></td>
+                  <td>1 Khách tối đa 1 Trip chưa kết thúc</td>
+                  <td><code>pg_advisory_xact_lock</code> + Partial Unique Index <code>one_active_trip</code></td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-teal">I04</span></td>
+                  <td>Payment không authorize/capture/void lặp</td>
+                  <td><code>trip_id PK</code> + <code>FOR UPDATE</code> + <code>processed_messages</code></td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-amber">I05</span></td>
+                  <td><code>CANCELLED</code> sau đủ 3 ACK; <code>PAID</code> sau <code>CAPTURED</code></td>
+                  <td>Cờ <code>comp_match_ack</code>, <code>comp_driver_ack</code>, <code>comp_payment_ack</code></td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-purple">I06</span></td>
+                  <td>Tin cũ không ghi đè state mới</td>
+                  <td><code>reservation_version</code>, <code>match_attempt</code>, <code>claim_token</code>, <code>version</code></td>
+                </tr>
+                <tr>
+                  <td><span class="tag tag-red">I07</span></td>
+                  <td>Không ACK trước khi DB commit &amp; ghi Outbox</td>
+                  <td><code>noAck: false</code>, chạy <code>COMMIT</code> xong mới gọi <code>channel.ack(msg)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🎬 Checklist 9 bước Demo bắt buộc (Bấm để copy lệnh)</div>
+            <div class="demo-item">
+              <div><strong>1. Khởi động 15 containers độc lập:</strong> <code>npm.cmd run up</code> &amp; <code>docker compose ps</code></div>
+              <button class="copy-cmd" data-cmd="npm.cmd run up">Copy</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>2–5. Luồng đặt xe → Matching → Accept/Start/Complete → PAID:</strong> Trên Web UI (:3000) hoặc E01</div>
+              <button class="copy-cmd" data-cmd="npm.cmd run demo -- 2-5">Copy E01</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>6. Test Concurrency (2 khách tranh 1 xe + 10 booking):</strong> Chỉ 1 thắng, 9 nhận 409</div>
+              <button class="copy-cmd" data-cmd="npm.cmd run test:concurrency">Copy C01/C02</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>7. Kill <code>payment-service</code> giữa chừng:</strong> Tài xế vẫn <code>Complete</code> → <code>CAPTURE_PENDING</code></div>
+              <button class="copy-cmd" data-cmd="powershell -ExecutionPolicy Bypass -File scripts/kill-service.ps1 payment-service">Copy Kill</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>8. Xem Queue RabbitMQ (:15672) / Hủy bù trừ (E02):</strong> Message chờ an toàn / 3 ACK</div>
+              <button class="copy-cmd" data-cmd="npm.cmd run demo -- cancel">Copy E02</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>9. Bật lại <code>payment-service</code> &amp; đối soát:</strong> Tự trừ tiền, đẩy Trip lên <code>PAID</code></div>
+              <button class="copy-cmd" data-cmd="docker compose up -d payment-service">Copy Start</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>Truy vết Distributed Tracing theo Trip ID:</strong> Gom JSON log xuyên 6 services</div>
+              <button class="copy-cmd" data-cmd="powershell -ExecutionPolicy Bypass -File scripts/logs-by-trip.ps1 <TRIP_ID>">Copy Log</button>
+            </div>
+            <div class="demo-item">
+              <div><strong>Reset sạch dữ liệu DB &amp; Volume để demo lại:</strong></div>
+              <button class="copy-cmd" data-cmd="powershell -ExecutionPolicy Bypass -File scripts/reset-demo.ps1">Copy Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Slide 7 / 7 · Cảm ơn Thầy/Cô đã lắng nghe phần trình bày của Nhóm DS03!</span>
+          <span>UI: http://localhost:3000 · Gateway: http://localhost:8080 · RabbitMQ: http://localhost:15672</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bottom-nav">
+    <button class="nav-btn" id="btnPrev">← Trước</button>
+    <div class="dots" id="dots"></div>
+    <span class="page-counter" id="pageCounter">1 / 7</span>
+    <button class="nav-btn" id="btnNext">Tiếp →</button>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. SLIDE NAVIGATION & THEME ================= */
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.slide-tab'));
+      const dotsWrap = document.getElementById('dots');
+      const counterEl = document.getElementById('pageCounter');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnPrint = document.getElementById('btnPrint');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      let currentSlide = 0;
+
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.title = 'Slide ' + (idx + 1);
+        dot.addEventListener('click', () => goSlide(idx));
+        dotsWrap.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+      function goSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+        currentSlide = index;
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        tabs.forEach((t, i) => t.classList.toggle('active', i === index));
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        counterEl.textContent = (index + 1) + ' / ' + slides.length;
+        btnPrev.disabled = index === 0;
+        btnNext.disabled = index === slides.length - 1;
+        document.querySelector('.stage').scrollTop = 0;
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => goSlide(Number(t.dataset.go))));
+      btnPrev.addEventListener('click', () => goSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => goSlide(currentSlide + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goSlide(currentSlide - 1);
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleFullscreen();
+        }
+      });
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      btnPrint.addEventListener('click', () => window.print());
+
+      btnTheme.addEventListener('click', () => {
+        const root = document.documentElement;
+        const isLight = root.getAttribute('data-theme') === 'light';
+        root.setAttribute('data-theme', isLight ? 'dark' : 'light');
+        btnTheme.textContent = isLight ? '☀ Light' : '🌙 Dark';
+      });
+
+      /* ================= 2. SLIDE 3 INTERACTIVE ARCHITECTURE ================= */
+      const archData = {
+        webui: {
+          badge: 'TV1 · Presentation Layer',
+          port: 'Host 127.0.0.1:3000',
+          title: 'web-ui (React 19 + Vite + Nginx)',
+          summary: 'Giao diện duy nhất cho cả Passenger và Driver. Dùng polling 2s và tự động gửi heartbeat vị trí 5s khi tài xế trực tuyến.',
+          kv: [
+            ['Phụ trách', 'Tô Thanh Phương (TV1)'],
+            ['Tài khoản mẫu', 'passenger1@demo.local / driver@demo.local (DemoPass123!)'],
+            ['Heartbeat & Poll', 'Polling API mỗi 2s; Driver gửi PUT /drivers/me/location mỗi 5s'],
+            ['Idempotency', 'Giữ bookingKey (UUID) trong useRef khi retry do rớt mạng']
+          ],
+          code: '// src/web-ui/src/App.tsx\n// Chi tao Idempotency-Key moi khi doi toa do hoac dat xong\n// Retry luc mang chap chon giu nguyen bookingKey.current'
+        },
+        gateway: {
+          badge: 'TV1 · Edge / API Gateway',
+          port: 'Host 127.0.0.1:8080',
+          title: 'api-gateway (Fastify HTTP Proxy)',
+          summary: 'Điểm vào duy nhất: xác thực JWT HS256, kiểm tra RBAC theo role, giới hạn tốc độ (Rate Limit) và gắn X-Correlation-ID.',
+          kv: [
+            ['Phụ trách', 'Tô Thanh Phương (TV1)'],
+            ['Bảo mật biên', 'Chặn /internal, .., \\ (403); xóa header x-user-id/role giả mạo'],
+            ['Rate Limit', '/auth/*: 10/phút (IP) · POST /trips: 30/phút · Khác: 120/phút (userId)'],
+            ['Fail-fast', 'Timeout 2000ms, retriesCount: 0 → Trả 503 khi upstream chết']
+          ],
+          code: '// src/services/api-gateway/src/app.ts\nif (path.startsWith("/internal") || path.includes("..")) {\n  fail(403, "INTERNAL_ROUTE_BLOCKED", "API nội bộ bị chặn");\n}\n// replyOptions: { timeout: 2000, retriesCount: 0 }'
+        },
+        identity: {
+          badge: 'TV1 · Auth Service',
+          port: 'Internal :8081 · identity-db',
+          title: 'identity-service',
+          summary: 'Quản lý đăng ký, đăng nhập, mã hóa mật khẩu bằng bcryptjs (cost 12) và cấp JWT (HS256, hạn 15 phút).',
+          kv: [
+            ['Database', 'PostgreSQL identity-db (bảng users, email UNIQUE)'],
+            ['Endpoints', 'POST /auth/register, POST /auth/login, GET /users/me'],
+            ['Chống Timing Attack', 'Email không tồn tại vẫn bcrypt.compare với dummy hash giả'],
+            ['Token Claims', 'userId, role (PASSENGER | DRIVER), iss: ds03, aud: ride']
+          ],
+          code: '// Chống dò email qua thời gian phản hồi (Timing Attack)\nconst hash = user ? user.password_hash : DUMMY_BCRYPT_HASH;\nconst ok = await bcrypt.compare(password, hash);'
+        },
+        trip: {
+          badge: 'TV2 · Saga Orchestrator',
+          port: 'Internal :8083 · trip-db',
+          title: 'trip-service (Saga + Pricing + Reconciler)',
+          summary: 'Trái tim điều phối vòng đời chuyến đi (State Machine), tính giá Haversine và chạy Background Reconciler mỗi 2 giây.',
+          kv: [
+            ['Phụ trách', 'Nguyễn Tấn Dũng (TV2)'],
+            ['Database', 'trip-db (trips, idempotency_keys, outbox, processed_messages)'],
+            ['Điểm chốt (Pivot)', 'POST /trips/:id/start (ACCEPTED → IN_PROGRESS)'],
+            ['Reconciler 2s', 'Nhắc bù trừ COMPENSATING, quét Saga 90s & Offer deadline 30s']
+          ],
+          code: '-- Khoá đồng thời theo passenger_id trước khi check active trip\nSELECT pg_advisory_xact_lock(hashtextextended($1, 0));\n-- Partial Unique Index (Invariant I03)\nCREATE UNIQUE INDEX one_active_trip ON trips(passenger_id)\n  WHERE status NOT IN (\'PAID\', \'CANCELLED\');'
+        },
+        payment: {
+          badge: 'TV2 · Simulated Payment',
+          port: 'Internal :8085 · payment-db',
+          title: 'payment-service',
+          summary: 'Xử lý giữ tiền (authorize), hủy giữ tiền (void), thu tiền (capture). Có cơ chế Tombstone chống lệch thứ tự và Chaos Mode.',
+          kv: [
+            ['Phụ trách', 'Nguyễn Tấn Dũng (TV2)'],
+            ['Database', 'payment-db (payments với trip_id PRIMARY KEY)'],
+            ['Queue lắng nghe', 'payment.commands (payment.authorize, void, capture)'],
+            ['Chaos Mode', 'CHAOS_PAYMENT=technical → Retry 1s/5s/15s → .dlq (Test E03/X03)']
+          ],
+          code: '-- Tombstone khi payment.void đến TRƯỚC payment.authorize\nINSERT INTO payments (trip_id, amount, status)\nVALUES ($1, 0, \'VOIDED\');\n-- Khi authorize đến muộn thấy VOIDED → payment.authorize_rejected_cancelled'
+        },
+        matching: {
+          badge: 'TV3 · Competing Consumers (×2)',
+          port: 'Internal :8084 (×2) · chung matching-db',
+          title: 'matching-service & matching-service-2',
+          summary: 'Hai container chạy song song nhận lệnh từ matching.commands, phối hợp qua Database Lease 15 giây và FOR UPDATE SKIP LOCKED.',
+          kv: [
+            ['Phụ trách', 'Hà Quốc Anh (TV3)'],
+            ['Database', 'matching-db (dùng chung 1 DB, migration khóa pg_advisory_xact_lock)'],
+            ['Lease & Fencing', 'claim_token (UUID) + claimed_until = now() + 15s'],
+            ['Chống nhân đôi', 'Commit candidate_driver_id + reservation_id TRƯỚC khi gọi /reserve']
+          ],
+          code: 'SELECT * FROM match_attempts\nWHERE (status IN (\'PENDING\',\'CANCEL_REQUESTED\')\n   OR status IN (\'RUNNING\',\'RESERVING\') AND claimed_until < now())\nORDER BY CASE WHEN status=\'CANCEL_REQUESTED\' THEN 0 ELSE 1 END, updated_at\nFOR UPDATE SKIP LOCKED LIMIT 1;'
+        },
+        driver: {
+          badge: 'TV3 · Driver State & Lock',
+          port: 'Internal :8082 · driver-db',
+          title: 'driver-service',
+          summary: 'Nguồn sự thật duy nhất về trạng thái tài xế (AVAILABLE, RESERVED, ON_TRIP, OFFLINE), GPS và kiểm tra Fencing Token.',
+          kv: [
+            ['Phụ trách', 'Hà Quốc Anh (TV3)'],
+            ['Internal REST', 'available (60s), reserve (TTL 30s), confirm (Fenced), release'],
+            ['Background Jobs', 'Hết hạn reserve 30s (quét 2s) · Quá 30s mất heartbeat → OFFLINE (quét 10s)'],
+            ['Event Consumers', 'driver.commands (release) & driver.trip-events (completed/cancelled)']
+          ],
+          code: 'UPDATE drivers\nSET status=\'RESERVED\', current_trip_id=$1, reservation_id=$2,\n    reservation_version = reservation_version + 1,\n    reserved_until = now() + interval \'30 seconds\'\nWHERE id = $3 AND status = \'AVAILABLE\'\nRETURNING reservation_version, reserved_until;'
+        },
+        notification: {
+          badge: 'TV1 · Event Consumer',
+          port: 'Internal :8086 · notification-db',
+          title: 'notification-service',
+          summary: 'Đăng ký wildcard trip.* trên exchange ride.events. Lưu thông báo cho cả Passenger và Driver với cơ chế chống trùng 2 lớp.',
+          kv: [
+            ['Phụ trách', 'Tô Thanh Phương (TV1)'],
+            ['Events nhận', 'trip.requested, accepted, started, completed, cancelled, paid'],
+            ['Chống trùng', 'Inbox processed_messages + UNIQUE(user_id, event_id, type)'],
+            ['API đọc', 'GET /notifications/me?since= (tối đa 200 bản mới nhất)']
+          ],
+          code: '// Trong 1 DB Transaction duy nhất:\n// 1) INSERT INTO processed_messages (event_id) ON CONFLICT DO NOTHING\n// 2) Nếu mới: INSERT notifications cho Set([passengerId, driverId])\n// 3) COMMIT xong mới channel.ack(msg)'
+        },
+        rabbitmq: {
+          badge: 'Shared · Message Broker',
+          port: 'AMQP :5672 · UI :15672',
+          title: 'RabbitMQ 4.1 (Durable + Retry + DLQ)',
+          summary: 'Định tuyến Command/Reply và Domain Events. Bật durable: true & persistent: true giúp sống sót qua sự cố tắt service.',
+          kv: [
+            ['4 Exchanges', 'ride.commands (direct), ride.events (topic), ride.retry, ride.dlq'],
+            ['7 Main Queues', 'payment.commands, matching.commands, driver.commands, trip.replies, trip.driver-events, driver.trip-events, notification.events'],
+            ['Retry 3 tầng', '.retry.1s → .retry.5s → .retry.15s (Per-Queue TTL + DLX)'],
+            ['Dead-Letter Queue', '<queue>.dlq khi quá 3 lần retry hoặc lỗi Zod/JSON']
+          ],
+          code: '// Không bao giờ dùng channel.nack(msg, false, true) vì gây vòng lặp CPU 100%\n// Lỗi tạm thời → publish vào ride.retry (1s/5s/15s) → chờ Confirm → mới ACK bản gốc'
+        }
+      };
+
+      const archNodes = Array.from(document.querySelectorAll('.arch-node'));
+      function renderArch(key) {
+        const d = archData[key];
+        if (!d) return;
+        archNodes.forEach((n) => n.classList.toggle('selected', n.dataset.comp === key));
+        document.getElementById('insBadge').textContent = d.badge;
+        document.getElementById('insPort').textContent = d.port;
+        document.getElementById('insTitle').textContent = d.title;
+        document.getElementById('insSummary').textContent = d.summary;
+        document.getElementById('insCode').textContent = d.code;
+        const kv = document.getElementById('insKv');
+        kv.innerHTML = d.kv.map(([k, v]) => `<div class="kv-k">${k}</div><div class="kv-v">${v}</div>`).join('');
+      }
+      archNodes.forEach((n) => n.addEventListener('click', () => renderArch(n.dataset.comp)));
+      renderArch('webui');
+
+      /* ================= 3. SLIDE 4 SIMULATOR: SAGA E01 / E02 ================= */
+      const sagaScenarios = {
+        e01: [
+          {
+            src: 'ui', dst: 'trip', type: 'info', channel: 'HTTP POST /trips (Idempotency-Key)',
+            msg: '1. Hành khách đặt chuyến → Trip tạo REQUESTED & ghi Outbox (payment.authorize, trip.requested)',
+            states: [
+              ['trips', 'REQUESTED', 'saga_deadline = +90s, quoted_fare = 42.000đ'],
+              ['payments', '(chưa tạo)', 'Chờ payment.authorize từ RabbitMQ'],
+              ['match_attempts', '(chưa tạo)', '—'],
+              ['drivers', 'AVAILABLE', 'Chưa giữ chỗ tài xế']
+            ],
+            explain: 'trip-service khóa pg_advisory_xact_lock theo userId, kiểm tra Idempotency-Key & I03, lưu chuyến REQUESTED cùng bản ghi Outbox trong 1 TX rồi trả ngay 201 Created.',
+            code: 'BEGIN;\nSELECT pg_advisory_xact_lock(hashtextextended($1, 0));\nINSERT INTO trips (..., status, saga_deadline) VALUES (..., \'REQUESTED\', now()+90s);\nINSERT INTO outbox (..., routing_key=\'payment.authorize\');\nCOMMIT; -- Trả HTTP 201 ngay lập tức'
+          },
+          {
+            src: 'trip', dst: 'pay', type: 'info', channel: 'AMQP payment.commands → trip.replies',
+            msg: '2. Payment Service giữ tiền (AUTHORIZED) và trả reply payment.authorized về cho Trip',
+            states: [
+              ['trips', 'SEARCHING', 'payment_status = AUTHORIZED, match_attempt = 1'],
+              ['payments', 'AUTHORIZED', 'amount = 42.000đ (trip_id PK)'],
+              ['match_attempts', '(chờ nhận)', 'Outbox đã phát matching.find_driver'],
+              ['drivers', 'AVAILABLE', '—']
+            ],
+            explain: 'payment-service xử lý trong TX (Inbox processed_messages + insert payments AUTHORIZED + outbox payment.authorized). trip-service nhận reply → CAS REQUESTED → SEARCHING → phát matching.find_driver.',
+            code: 'INSERT INTO processed_messages (event_id) VALUES ($1) ON CONFLICT DO NOTHING;\nINSERT INTO payments (trip_id, amount, status) VALUES ($1, 42000, \'AUTHORIZED\');\n-- Trip nhận reply: UPDATE trips SET status=\'SEARCHING\', match_attempt=1 WHERE status=\'REQUESTED\''
+          },
+          {
+            src: 'match', dst: 'driver', type: 'info', channel: 'REST GET /available & POST /reserve',
+            msg: '3. Matching Worker giữ Lease 15s, lưu trước reservation_id rồi gọi REST giữ chỗ tài xế 30s',
+            states: [
+              ['trips', 'SEARCHING', 'Đang chờ matching.driver_reserved'],
+              ['payments', 'AUTHORIZED', '42.000đ đang tạm giữ'],
+              ['match_attempts', 'RESERVING → RESERVED', 'Đã lưu candidate_driver_id + reservation_id'],
+              ['drivers', 'RESERVED', 'reservation_version = 2, reserved_until = +30s']
+            ],
+            explain: '1 trong 2 container matching-service lấy việc bằng FOR UPDATE SKIP LOCKED, commit RESERVING trước khi gọi POST /internal/drivers/:id/reserve. Driver chạy Atomic Update WHERE status=\'AVAILABLE\'.',
+            code: 'UPDATE drivers SET status=\'RESERVED\', current_trip_id=$1, reservation_id=$2,\n  reservation_version = reservation_version + 1, reserved_until = now() + interval \'30s\'\nWHERE id=$3 AND status=\'AVAILABLE\' RETURNING reservation_version;'
+          },
+          {
+            src: 'match', dst: 'trip', type: 'info', channel: 'AMQP trip.replies (matching.driver_reserved)',
+            msg: '4. Trip nhận kết quả matching → DRIVER_ASSIGNED (tạo Offer 30s cho Tài xế)',
+            states: [
+              ['trips', 'DRIVER_ASSIGNED', 'Lưu driver_id, reservation_id, reservation_version, offer_deadline=+30s'],
+              ['payments', 'AUTHORIZED', '42.000đ'],
+              ['match_attempts', 'RESERVED', 'claimed_until = NULL'],
+              ['drivers', 'RESERVED', 'UI Tài xế poll GET /trips/offers thấy chuyến']
+            ],
+            explain: 'trip-service đối chiếu matchAttempt khớp với trip.match_attempt rồi chuyển SEARCHING → DRIVER_ASSIGNED. Nếu quá 30s không Accept, Reconciler hoặc driver.reservation_expired sẽ rematch (tối đa 3 lần).',
+            code: 'if (trip.status === \'SEARCHING\' && trip.match_attempt === matchAttempt) {\n  UPDATE trips SET status=\'DRIVER_ASSIGNED\', offer_deadline = now()+interval \'30s\';\n}'
+          },
+          {
+            src: 'trip', dst: 'driver', type: 'info', channel: 'HTTP POST /trips/:id/accept → REST /confirm',
+            msg: '5. Tài xế Accept: Trip sang ACCEPTING (nhả DB lock) → gọi confirm kèm Fencing Token → ACCEPTED',
+            states: [
+              ['trips', 'ACCEPTING → ACCEPTED', 'TX1 sang ACCEPTING, TX2 sang ACCEPTED + outbox trip.accepted'],
+              ['payments', 'AUTHORIZED', '42.000đ'],
+              ['drivers', 'ON_TRIP', 'Khớp đủ 4 điều kiện Fencing Token (id, tripId, resId, resVer)'],
+              ['notifications', 'trip.accepted', 'Passenger & Driver nhận thông báo']
+            ],
+            explain: 'Tuyệt đối không giữ DB transaction qua lời gọi HTTP! TX1 đổi sang ACCEPTING để khóa logic; gọi POST /internal/drivers/:id/confirm (timeout 2s); TX2 xác nhận ACCEPTED.',
+            code: 'WHERE id=$1 AND status=\'RESERVED\' AND current_trip_id=$2\n  AND reservation_id=$3 AND reservation_version=$4 AND reserved_until > now()'
+          },
+          {
+            src: 'ui', dst: 'trip', type: 'warn', channel: 'HTTP POST /trips/:id/start [PIVOT TRANSACTION]',
+            msg: '6. Tài xế bấm Start (Điểm Pivot): Chuyển sang IN_PROGRESS — Không thể hủy chuyến từ sau bước này!',
+            states: [
+              ['trips', 'IN_PROGRESS (PIVOT)', 'Mọi lệnh POST /cancel sau đây đều bị trả 409 TOO_LATE_TO_CANCEL'],
+              ['payments', 'AUTHORIZED', 'Chuyển từ Backward sang Forward Recovery'],
+              ['drivers', 'ON_TRIP', 'Tài xế đang chở khách'],
+              ['notifications', 'trip.started', 'Phát qua exchange ride.events']
+            ],
+            explain: 'Start là Pivot Transaction trong Saga: trước Pivot có lỗi/hủy sẽ Compensation (void tiền); từ Pivot trở đi chuyến đã chạy thật nên chỉ tiến tới thu tiền (Forward Recovery).',
+            code: 'UPDATE trips SET status=\'IN_PROGRESS\', version=version+1\nWHERE id=$1 AND driver_id=$2 AND status=\'ACCEPTED\';\n-- Ở API /cancel: if (["IN_PROGRESS","COMPLETED","PAID"].includes(status)) fail(409, "TOO_LATE_TO_CANCEL")'
+          },
+          {
+            src: 'trip', dst: 'pay', type: 'info', channel: 'HTTP /complete → AMQP payment.capture & trip.completed',
+            msg: '7. Tài xế bấm Complete: Trip sang COMPLETED (CAPTURE_PENDING), phát payment.capture & giải phóng xe',
+            states: [
+              ['trips', 'COMPLETED', 'payment_status = CAPTURE_PENDING'],
+              ['payments', 'AUTHORIZED → CAPTURED', 'Kiểm tra đúng số tiền 42.000đ rồi trừ thật'],
+              ['drivers', 'AVAILABLE', 'driver.trip-events nhận trip.completed → giải phóng tài xế'],
+              ['notifications', 'trip.completed', 'Gửi thông báo hoàn tất']
+            ],
+            explain: 'driver-service tự lắng nghe sự kiện trip.completed trên ride.events để đưa tài xế về AVAILABLE, trong khi payment-service thực hiện payment.capture bất đồng bộ.',
+            code: 'if (cur.status === \'AUTHORIZED\' && amount === cur.amount) {\n  UPDATE payments SET status=\'CAPTURED\', version=version+1 WHERE trip_id=$1;\n  // Outbox -> trip.replies: payment.captured\n}'
+          },
+          {
+            src: 'pay', dst: 'noti', type: 'success', channel: 'AMQP trip.replies (payment.captured) → trip.paid',
+            msg: '8. Hoàn tất Saga: Trip nhận payment.captured → Chốt PAID & phát trip.paid cho Notification',
+            states: [
+              ['trips', 'PAID (saga_status=COMPLETED)', 'Chu trình khép kín thành công'],
+              ['payments', 'CAPTURED', '42.000đ đã thu (Idempotent nếu retry)'],
+              ['drivers', 'AVAILABLE', 'Sẵn sàng nhận chuyến mới'],
+              ['notifications', 'trip.paid', 'Cả 2 người nhận đủ chuỗi thông báo, không trùng lặp']
+            ],
+            explain: 'Invariant I05 được đảm bảo: Trạng thái PAID chỉ xuất hiện sau khi payment-service xác nhận CAPTURED khớp đúng quoted_fare.',
+            code: 'if (trip.status === \'COMPLETED\' && payload.status === \'CAPTURED\' && payload.amount === trip.quoted_fare) {\n  UPDATE trips SET status=\'PAID\', payment_status=\'CAPTURED\', saga_status=\'COMPLETED\';\n}'
+          }
+        ],
+        e02: [
+          {
+            src: 'ui', dst: 'trip', type: 'warn', channel: 'HTTP POST /trips/:id/cancel (Trước Pivot)',
+            msg: '1. Hành khách bấm Hủy khi xe đang tìm/chờ xác nhận → Trip sang COMPENSATING (Chưa lên CANCELLED)',
+            states: [
+              ['trips', 'COMPENSATING', 'comp_match_ack=false, comp_driver_ack=false, comp_payment_ack=false'],
+              ['payments', 'AUTHORIZED', 'Cần hoàn trả (void)'],
+              ['match_attempts', 'RUNNING / RESERVED', 'Cần hủy lượt tìm'],
+              ['drivers', 'RESERVED', 'Cần giải phóng về AVAILABLE']
+            ],
+            explain: 'Tuyệt đối không đặt CANCELLED ngay! Vì nếu đặt ngay, khách có thể đặt chuyến mới trong khi tiền chưa void hoặc tài xế chưa release. Phải giữ COMPENSATING để Reconciler theo dõi.',
+            code: 'UPDATE trips SET status=\'COMPENSATING\', saga_status=\'COMPENSATING\',\n  cancel_reason=\'PASSENGER_CANCELLED\', version=version+1\nWHERE id=$1 AND status IN (\'REQUESTED\',\'SEARCHING\',\'DRIVER_ASSIGNED\',\'ACCEPTING\',\'ACCEPTED\');'
+          },
+          {
+            src: 'trip', dst: 'match', type: 'warn', channel: 'Outbox phát 3 lệnh bù trừ cùng 1 TX',
+            msg: '2. Trip phát đồng thời 3 lệnh: matching.cancel_attempt, driver.release, payment.void',
+            states: [
+              ['trips', 'COMPENSATING', 'Đang đợi 3 ACK (Reconciler quét nhắc mỗi 2s nếu thiếu sau 10s)'],
+              ['Outbox #1', 'matching.cancel_attempt', 'Gửi tới queue matching.commands'],
+              ['Outbox #2', 'driver.release', 'Gửi tới queue driver.commands (kèm reservationId)'],
+              ['Outbox #3', 'payment.void', 'Gửi tới queue payment.commands']
+            ],
+            explain: 'Cả 3 lệnh bù trừ được chèn vào bảng outbox trong cùng transaction chuyển trạng thái sang COMPENSATING. Đảm bảo không bao giờ quên dọn dẹp bất kỳ bên nào.',
+            code: 'await insertOutbox(client, { routingKey: "matching.cancel_attempt", ... });\nif (updatedTrip.driver_id) await insertOutbox(client, { routingKey: "driver.release", ... });\nawait insertOutbox(client, { routingKey: "payment.void", ... });'
+          },
+          {
+            src: 'match', dst: 'driver', type: 'warn', channel: 'Matching Tombstone CANCEL_REQUESTED',
+            msg: '3. Matching xử lý CANCEL_REQUESTED (ưu tiên #0): nếu đã giữ driver thì gọi release trước, rồi trả ACK',
+            states: [
+              ['match_attempts', 'CANCEL_REQUESTED → CANCELLED', 'Tombstone chặn luôn find_driver đến muộn'],
+              ['trips.comp_match_ack', 'false → TRUE', 'Đã nhận matching.attempt_cancelled'],
+              ['trips.comp_driver_ack', 'false', 'Đang đợi driver.released'],
+              ['trips.comp_payment_ack', 'false', 'Đang đợi payment.voided']
+            ],
+            explain: 'Nếu cancel_attempt đến trước cả find_driver, dòng CANCEL_REQUESTED đóng vai trò Tombstone khiến find_driver đến sau bị ON CONFLICT DO NOTHING vô hiệu hóa.',
+            code: 'INSERT INTO match_attempts (trip_id,attempt,status) VALUES ($1,$2,\'CANCEL_REQUESTED\')\nON CONFLICT (trip_id,attempt) DO UPDATE SET status=CASE WHEN status=\'CANCELLED\' THEN \'CANCELLED\' ELSE \'CANCEL_REQUESTED\' END;'
+          },
+          {
+            src: 'driver', dst: 'trip', type: 'warn', channel: 'AMQP driver.commands (driver.release)',
+            msg: '4. Driver kiểm tra khớp Fencing (tripId + reservationId) rồi mới giải phóng về AVAILABLE',
+            states: [
+              ['drivers', 'AVAILABLE', 'current_trip_id=NULL, reservation_id=NULL (hoặc STALE_RELEASE nếu đã qua chuyến mới)'],
+              ['trips.comp_match_ack', 'TRUE', 'Xong'],
+              ['trips.comp_driver_ack', 'false → TRUE', 'Đã nhận driver.released'],
+              ['trips.comp_payment_ack', 'false', 'Đang đợi payment.voided']
+            ],
+            explain: 'Driver không giải phóng mù theo driverId! Câu SQL bắt buộc khớp current_trip_id = $2 AND reservation_id = $3 để không vô tình giải phóng tài xế đang chạy chuyến mới.',
+            code: 'UPDATE drivers SET status=\'AVAILABLE\', current_trip_id=NULL, reservation_id=NULL\nWHERE id=$1 AND current_trip_id=$2 AND reservation_id=$3;\n-- Không khớp reservationId → trả status="STALE_RELEASE" (an toàn tuyệt đối)'
+          },
+          {
+            src: 'pay', dst: 'trip', type: 'warn', channel: 'AMQP payment.commands (payment.void + Tombstone)',
+            msg: '5. Payment Service chuyển VOIDED (hoặc tạo Tombstone nếu void đến trước authorize)',
+            states: [
+              ['payments', 'VOIDED', 'Nếu chưa từng có dòng payment nào → INSERT Tombstone (amount=0, VOIDED)'],
+              ['trips.comp_match_ack', 'TRUE', 'Xong'],
+              ['trips.comp_driver_ack', 'TRUE', 'Xong'],
+              ['trips.comp_payment_ack', 'false → TRUE', 'Đã nhận payment.voided']
+            ],
+            explain: 'Nếu hành khách hủy ngay lập tức sau khi đặt khiến payment.void chạy tới trước payment.authorize, Tombstone VOIDED sẽ chặn authorize đến muộn giữ tiền oan.',
+            code: 'if (cur.rows.length === 0) {\n  // Tombstone chặn authorize đến muộn!\n  INSERT INTO payments (trip_id, amount, status) VALUES ($1, 0, \'VOIDED\');\n}'
+          },
+          {
+            src: 'trip', dst: 'noti', type: 'success', channel: 'Saga Completion Check → ride.events (trip.cancelled)',
+            msg: '6. Đủ cả 3 cờ ACK → Trip chính thức chốt CANCELLED & phát thông báo trip.cancelled',
+            states: [
+              ['trips', 'CANCELLED', 'saga_status = CANCELLED (Khách có thể đặt chuyến mới)'],
+              ['payments', 'VOIDED', 'Tiền đã được giải phóng hoàn toàn'],
+              ['drivers', 'AVAILABLE', 'Tài xế đã rảnh để nhận khách khác'],
+              ['notifications', 'trip.cancelled', 'Gửi thông báo hủy cho các bên liên quan']
+            ],
+            explain: 'Chỉ khi matchDone && driverDone && paymentDone đều true, Trip mới lên CANCELLED (mở khóa Partial Unique Index one_active_trip để hành khách đặt lại chuyến mới).',
+            code: 'const matchDone = t.comp_match_ack || !t.match_attempt;\nconst driverDone = t.comp_driver_ack || !t.driver_id;\nconst paymentDone = t.comp_payment_ack || t.payment_status === "VOIDED";\nif (matchDone && driverDone && paymentDone) UPDATE trips SET status=\'CANCELLED\';'
+          }
+        ]
+      };
+
+      let sagaMode = 'e01', sagaIdx = 0, sagaTimer = null;
+      const sagaActors = Array.from(document.querySelectorAll('#sagaActors .actor-box'));
+
+      function renderSaga() {
+        const steps = sagaScenarios[sagaMode];
+        const s = steps[sagaIdx];
+        document.getElementById('sagaCounter').textContent = `Bước ${sagaIdx + 1} / ${steps.length}`;
+        document.getElementById('sagaMsg').textContent = s.msg;
+        document.getElementById('sagaChannel').textContent = s.channel;
+        document.getElementById('sagaExplainText').textContent = s.explain;
+        document.getElementById('sagaCode').textContent = s.code;
+
+        const banner = document.getElementById('sagaBanner');
+        banner.className = 'packet-banner ' + (s.type === 'info' ? '' : s.type);
+
+        sagaActors.forEach((el) => {
+          el.classList.remove('active-src', 'active-dst');
+          if (el.dataset.actor === s.src) el.classList.add('active-src');
+          if (el.dataset.actor === s.dst) el.classList.add('active-dst');
+        });
+
+        document.getElementById('sagaTableBody').innerHTML = s.states.map(([k, st, d]) =>
+          `<tr><td><strong>${k}</strong></td><td><span class="state-val">${st}</span></td><td>${d}</td></tr>`
+        ).join('');
+
+        document.getElementById('sagaPrev').disabled = sagaIdx === 0;
+        document.getElementById('sagaNext').disabled = sagaIdx === steps.length - 1;
+      }
+
+      function stopSagaAuto() {
+        if (sagaTimer) { clearInterval(sagaTimer); sagaTimer = null; document.getElementById('sagaAuto').textContent = '⏯ Auto'; }
+      }
+
+      document.querySelectorAll('[data-saga-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopSagaAuto();
+          sagaMode = btn.dataset.sagaMode;
+          sagaIdx = 0;
+          document.querySelectorAll('[data-saga-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderSaga();
+        });
+      });
+      document.getElementById('sagaReset').addEventListener('click', () => { stopSagaAuto(); sagaIdx = 0; renderSaga(); });
+      document.getElementById('sagaPrev').addEventListener('click', () => { stopSagaAuto(); if (sagaIdx > 0) { sagaIdx--; renderSaga(); } });
+      document.getElementById('sagaNext').addEventListener('click', () => {
+        stopSagaAuto();
+        if (sagaIdx < sagaScenarios[sagaMode].length - 1) { sagaIdx++; renderSaga(); }
+      });
+      document.getElementById('sagaAuto').addEventListener('click', () => {
+        if (sagaTimer) { stopSagaAuto(); return; }
+        document.getElementById('sagaAuto').textContent = '⏸ Dừng';
+        sagaTimer = setInterval(() => {
+          if (sagaIdx < sagaScenarios[sagaMode].length - 1) { sagaIdx++; renderSaga(); }
+          else stopSagaAuto();
+        }, 1800);
+      });
+      renderSaga();
+
+      /* ================= 4. SLIDE 5 SIMULATOR: RACE CONDITION C01 / C02 ================= */
+      const raceScenarios = {
+        c01: [
+          {
+            bannerClass: '',
+            msg: '1. Trạng thái ban đầu: Chỉ có DUY NHẤT 1 tài xế D đang AVAILABLE. Hành khách P1 và P2 cùng bấm Đặt xe tại t = 0ms!',
+            tag: 'C01 Setup',
+            lanes: [
+              { cls: '', title: 'Luồng Khách 1 (Trip T1 → matching-service #1)', desc: 'Đã authorize 35.000đ → Nhận matching.find_driver.' },
+              { cls: '', title: 'Luồng Khách 2 (Trip T2 → matching-service-2)', desc: 'Đã authorize 35.000đ → Nhận matching.find_driver.' }
+            ],
+            rows: [
+              ['driver D (driver-db)', 'AVAILABLE', 'reservation_id = NULL, reservation_version = 0'],
+              ['Trip T1 / Trip T2', 'SEARCHING / SEARCHING', 'Cả 2 đang đi tìm tài xế']
+            ],
+            explain: 'Hai container matching-service độc lập nhận song song 2 yêu cầu từ RabbitMQ queue matching.commands (Competing Consumers).',
+            code: '// Tại cùng thời điểm, cả matching #1 và matching #2 gọi:\nGET /internal/drivers/available\n// Cả hai đều nhận về: { drivers: [{ id: "Driver-D", status: "AVAILABLE" }] }'
+          },
+          {
+            bannerClass: 'warn',
+            msg: '2. Đụng độ thực sự: Cả matching #1 và matching-service-2 ĐỒNG THỜI bắn POST /internal/drivers/D/reserve!',
+            tag: 'Concurrent HTTP',
+            lanes: [
+              { cls: 'lock', title: 'matching #1 → POST /reserve', desc: 'Lưu RESERVING (resId = R1) → Bắn HTTP reserve Driver D.' },
+              { cls: 'lock', title: 'matching-2 → POST /reserve', desc: 'Lưu RESERVING (resId = R2) → Bắn HTTP reserve Driver D.' }
+            ],
+            rows: [
+              ['driver-db (Row Lock)', 'ĐANG TRANH CHẤP DÒNG D', 'PostgreSQL READ COMMITTED tự cấp Row Exclusive Lock'],
+              ['Lock Queue', 'TX1 đến trước → TX2 chờ', 'Chờ mili-giây để TX1 commit hoặc rollback']
+            ],
+            explain: 'Không cần viết khóa ứng dụng phân tán phức tạp (Redis/Zookeeper). Một câu UPDATE nguyên tử trên driver-db tạo ra hàng đợi khóa dòng chính xác tuyệt đối.',
+            code: 'UPDATE drivers\nSET status=\'RESERVED\', current_trip_id=$1, reservation_id=$2,\n    reservation_version = reservation_version + 1, reserved_until = now() + interval \'30s\'\nWHERE id = $3 AND status = \'AVAILABLE\'\nRETURNING reservation_version;'
+          },
+          {
+            bannerClass: 'success',
+            msg: '3. Phân thắng bại tại PostgreSQL: TX1 giành được lock trước → Đổi status=\'RESERVED\' (rowCount = 1 → 200 OK)',
+            tag: 'TX1 Wins',
+            lanes: [
+              { cls: 'win', title: '✅ matching #1 THẮNG (200 OK)', desc: 'Driver D khóa cho T1 (resId=R1, reservation_version=1).' },
+              { cls: 'lock', title: '⏳ matching-2 vừa được nhả lock', desc: 'PostgreSQL đánh giá lại WHERE status=\'AVAILABLE\' trên dữ liệu mới...' }
+            ],
+            rows: [
+              ['driver D (driver-db)', 'RESERVED (Trip T1)', 'reservation_version = 1, reserved_until = +30s'],
+              ['TX1 Result', 'rowCount = 1 → 200 OK', 'matching #1 phát matching.driver_reserved']
+            ],
+            explain: 'Trong mức cô lập READ COMMITTED của PostgreSQL, sau khi TX1 commit, TX2 tự động đọc lại dòng D mới nhất: thấy status giờ là RESERVED (không còn AVAILABLE) nên mệnh đề WHERE không thỏa.',
+            code: '-- Kết quả tại driver-service log:\nTX1 -> { operation: "RESERVE_WON", tripId: "T1", reservationVersion: 1 } -> HTTP 200\nTX2 -> Đánh giá lại WHERE status=\'AVAILABLE\' -> FALSE -> rowCount = 0!'
+          },
+          {
+            bannerClass: 'danger',
+            msg: '4. TX2 thua cuộc nhận HTTP 409 DRIVER_NOT_AVAILABLE → matching-2 báo matching.no_driver về cho T2!',
+            tag: 'TX2 Gets 409',
+            lanes: [
+              { cls: 'win', title: '✅ Trip T1 → DRIVER_ASSIGNED', desc: 'Tài xế D nhận offer của Khách 1.' },
+              { cls: 'lose', title: '❌ matching-2 THUA (409 Conflict)', desc: 'Hết ứng viên khác → cập nhật FAILED + gửi matching.no_driver.' }
+            ],
+            rows: [
+              ['driver D (driver-db)', 'RESERVED (Chỉ T1)', 'Bất biến I01 được giữ vững 100%'],
+              ['Trip T2', 'SEARCHING → COMPENSATING', 'cancel_reason = NO_DRIVER, phát payment.void']
+            ],
+            explain: 'matching-2 thấy 409, xóa candidate cũ, kiểm tra không còn tài xế nào khác trong danh sách → gửi matching.no_driver về trip-service.',
+            code: 'if (reserved.status !== 409) throw new Error(...);\n// Thử hết danh sách không còn ai →\nUPDATE match_attempts SET status=\'FAILED\' WHERE ...;\nawait reply(client, "matching.no_driver", { reason: "NO_AVAILABLE_DRIVERS" });'
+          },
+          {
+            bannerClass: 'success',
+            msg: '5. Kết thúc C01: Đúng 1 chuyến thắng (T1), T2 tự hoàn tiền (VOIDED) & kết thúc sạch sẽ ở CANCELLED!',
+            tag: 'Invariant I01 Pass',
+            lanes: [
+              { cls: 'win', title: '✅ Trip T1: DRIVER_ASSIGNED', desc: 'Khách 1 đặt xe thành công.' },
+              { cls: 'lose', title: '🛡 Trip T2: CANCELLED (VOIDED)', desc: 'Khách 2 được hoàn giữ tiền tự động, không kẹt chuyến.' }
+            ],
+            rows: [
+              ['Kết quả C01 (test thật)', '1 thắng · 1 CANCELLED', 'Chạy qua npm.cmd run test:concurrency'],
+              ['payment T2', 'VOIDED', 'Không giữ tiền oan']
+            ],
+            explain: 'C01 chứng minh không bao giờ có tình trạng 1 tài xế bị gán cho 2 chuyến đi dù request tới cùng 1 mili-giây.',
+            code: '// Kiểm chứng từ tests/concurrency/c01.ts:\n// 2 hành khách cùng đặt khi có 1 tài xế AVAILABLE\n// Assert: winners === 1 && cancelled === 1 && driver.currentTripId === winner.id'
+          }
+        ],
+        c02: [
+          {
+            bannerClass: 'warn',
+            msg: '1. Kịch bản C02: Cùng 1 hành khách bấm Đặt xe bắn 10 request POST /trips song song (chưa có chuyến nào trong DB)!',
+            tag: '10 Concurrent POST',
+            lanes: [
+              { cls: 'lock', title: 'Nếu chỉ dùng SELECT ... FOR UPDATE?', desc: '⚠️ LỖ HỔNG: Khi khách chưa có dòng nào trong bảng trips, SELECT FOR UPDATE không khóa được dòng chưa tồn tại → cả 10 request cùng chui lọt!' },
+              { cls: 'win', title: 'Giải pháp DS03: Advisory Lock theo userId', desc: 'pg_advisory_xact_lock(hashtextextended(userId, 0)) xếp hàng tuần tự cả 10 request ngay từ đầu TX.' }
+            ],
+            rows: [
+              ['trip-db Advisory Lock', 'Khóa theo hash(userId)', 'Chỉ khóa đúng hành khách này, không ảnh hưởng khách khác'],
+              ['Lớp bảo vệ kép', 'Partial Unique Index', 'one_active_trip ON trips(passenger_id) WHERE status NOT IN (PAID,CANCELLED)']
+            ],
+            explain: 'Khóa Advisory Lock giữ ở mức transaction PostgreSQL (tự giải phóng khi COMMIT/ROLLBACK), chặn hoàn toàn race condition lúc Insert dòng đầu tiên.',
+            code: 'await client.query(\'BEGIN\');\nawait client.query(\'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))\', [userId]);\n// Nếu cùng Idempotency-Key + cùng body → trả 200 OK chuyến cũ\n// Nếu cùng key + khác body → 422 IDEMPOTENCY_KEY_REUSED'
+          },
+          {
+            bannerClass: 'success',
+            msg: '2. Kết quả C02: Request #1 tạo chuyến thành công (201), 9 Request còn lại đều bị chặn sạch sẽ với HTTP 409!',
+            tag: '1 Win · 9 Get 409',
+            lanes: [
+              { cls: 'win', title: '✅ Request #1: HTTP 201 Created', desc: 'Tạo 1 chuyến REQUESTED duy nhất + ghi idempotency_keys + Outbox.' },
+              { cls: 'lose', title: '🛑 Requests #2..#10: HTTP 409 ACTIVE_TRIP_EXISTS', desc: 'Lần lượt mở lock thấy đã có chuyến active → Trả 409, tuyệt đối không lỗi 500.' }
+            ],
+            rows: [
+              ['Số chuyến tạo ra', '1 chuyến duy nhất', 'Đảm bảo Bất biến I03'],
+              ['Nếu trùng Idempotency-Key', 'Trả lại chuyến cũ (200)', 'Chống double-click khi mạng lag']
+            ],
+            explain: 'Nếu 10 request dùng chung 1 Idempotency-Key (như khi Web UI retry), cả 10 trả về đúng 1 tripId và chỉ tạo 1 payment. Nếu khác key (như test C02), 1 thắng và 9 nhận 409.',
+            code: 'const active = await client.query(\n  "SELECT id FROM trips WHERE passenger_id=$1 AND status NOT IN (\'PAID\',\'CANCELLED\') LIMIT 1",\n  [userId]\n);\nif (active.rows.length > 0) fail(409, "ACTIVE_TRIP_EXISTS", ...);'
+          },
+          {
+            bannerClass: 'warn',
+            msg: '3. Race #3 — Gói tin đến muộn (Out-of-order): Tài xế đã sang chuyến B nhưng lệnh release của chuyến A mới bò tới!',
+            tag: 'Fencing Token',
+            lanes: [
+              { cls: 'lose', title: '📦 Gói tin trễ: driver.release (Chuyến A)', desc: 'Mang tripId=T_A, reservationId=R_OLD (đã kẹt trên mạng từ trước).' },
+              { cls: 'win', title: '🚗 Tài xế D hiện tại: ON_TRIP (Chuyến B)', desc: 'Đang giữ tripId=T_B, reservationId=R_NEW, reservation_version=5.' }
+            ],
+            rows: [
+              ['So sánh điều kiện', 'R_OLD !== R_NEW', 'Không khớp reservation_id trong DB'],
+              ['Hành động driver-service', 'No-op → STALE_RELEASE', 'Tuyệt đối không giải phóng nhầm tài xế chuyến B!']
+            ],
+            explain: 'Nếu chỉ kiểm tra mỗi driverId hoặc tripId thì sẽ rất nguy hiểm khi rematch. Fencing Token (reservation_id + reservation_version) giúp phân biệt chính xác từng phiên giữ chỗ.',
+            code: 'UPDATE drivers SET status=\'AVAILABLE\', current_trip_id=NULL, reservation_id=NULL\nWHERE id=$1 AND current_trip_id=$2 AND reservation_id=$3;\n// rowCount === 0 và driver.reservationId !== body.reservationId → trả STALE_RELEASE'
+          },
+          {
+            bannerClass: 'success',
+            msg: '4. Race #4 — Tài xế bấm Accept đúng lúc Hành khách bấm Cancel (Xung đột giữa 2 đầu mút)',
+            tag: 'Accept vs. Cancel',
+            lanes: [
+              { cls: 'lock', title: 'Accept: DRIVER_ASSIGNED → ACCEPTING', desc: 'Nhả DB lock → gọi REST confirm sang Driver (Driver lên ON_TRIP).' },
+              { cls: 'lose', title: 'Cancel chen ngang: ACCEPTING → COMPENSATING', desc: 'Cancel đổi trạng thái sang COMPENSATING trước khi bước 2 của Accept chạy.' }
+            ],
+            rows: [
+              ['Accept bước 2 (CAS)', 'WHERE status = \'ACCEPTING\' → 0 rows', 'Nhận 409 ACCEPT_CANCELLED'],
+              ['Driver lỡ ON_TRIP?', 'Reconciler gửi driver.release', 'Vì COMPENSATING vẫn giữ reservation_id nên giải phóng sạch']
+            ],
+            explain: 'Nhờ tách Accept thành 2 transaction ngắn quanh trạng thái ACCEPTING (và vẫn giữ reservation_id khi sang COMPENSATING), dù ai thắng cũng không bao giờ bị kẹt tài xế.',
+            code: '// Accept TX2:\nUPDATE trips SET status=\'ACCEPTED\' WHERE id=$1 AND status=\'ACCEPTING\';\n// Nếu 0 rows -> fail(409, "ACCEPT_CANCELLED");\n// Reconciler thấy COMPENSATING + driver_id + reservation_id -> tự gửi driver.release!'
+          }
+        ]
+      };
+
+      let raceMode = 'c01', raceIdx = 0, raceTimer = null;
+
+      function renderRace() {
+        const steps = raceScenarios[raceMode];
+        const s = steps[raceIdx];
+        document.getElementById('raceCounter').textContent = `Bước ${raceIdx + 1} / ${steps.length}`;
+        document.getElementById('raceMsg').textContent = s.msg;
+        document.getElementById('raceTag').textContent = s.tag;
+        document.getElementById('raceBanner').className = 'packet-banner ' + s.bannerClass;
+        document.getElementById('raceExplainText').textContent = s.explain;
+        document.getElementById('raceCode').textContent = s.code;
+
+        document.getElementById('raceLanes').innerHTML = s.lanes.map((l) =>
+          `<div class="lane-card ${l.cls}"><div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">${l.title}</div><div style="font-size:12.5px; color:var(--text-secondary);">${l.desc}</div></div>`
+        ).join('');
+
+        document.getElementById('raceTableBody').innerHTML = s.rows.map(([a, b, c]) =>
+          `<tr><td><strong>${a}</strong></td><td><span class="state-val">${b}</span></td><td>${c}</td></tr>`
+        ).join('');
+
+        document.getElementById('racePrev').disabled = raceIdx === 0;
+        document.getElementById('raceNext').disabled = raceIdx === steps.length - 1;
+      }
+
+      function stopRaceAuto() {
+        if (raceTimer) { clearInterval(raceTimer); raceTimer = null; document.getElementById('raceAuto').textContent = '⏯ Auto'; }
+      }
+
+      document.querySelectorAll('[data-race-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopRaceAuto();
+          raceMode = btn.dataset.raceMode;
+          raceIdx = 0;
+          document.querySelectorAll('[data-race-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRace();
+        });
+      });
+      document.getElementById('raceReset').addEventListener('click', () => { stopRaceAuto(); raceIdx = 0; renderRace(); });
+      document.getElementById('racePrev').addEventListener('click', () => { stopRaceAuto(); if (raceIdx > 0) { raceIdx--; renderRace(); } });
+      document.getElementById('raceNext').addEventListener('click', () => {
+        stopRaceAuto();
+        if (raceIdx < raceScenarios[raceMode].length - 1) { raceIdx++; renderRace(); }
+      });
+      document.getElementById('raceAuto').addEventListener('click', () => {
+        if (raceTimer) { stopRaceAuto(); return; }
+        document.getElementById('raceAuto').textContent = '⏸ Dừng';
+        raceTimer = setInterval(() => {
+          if (raceIdx < raceScenarios[raceMode].length - 1) { raceIdx++; renderRace(); }
+          else stopRaceAuto();
+        }, 2000);
+      });
+      renderRace();
+
+      /* ================= 5. SLIDE 6 SIMULATOR: CRASH RECOVERY E03 / LEASE ================= */
+      const crashScenarios = {
+        e03: [
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: 'ALIVE', cls: 'active-src' },
+              { id: 'outbox', name: 'trip-db (outbox)', sub: 'PostgreSQL', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'payment.commands', cls: '' },
+              { id: 'pay', name: 'payment-service', sub: 'AUTHORIZED', cls: '' },
+              { id: 'paydb', name: 'payment-db', sub: 'PostgreSQL', cls: '' },
+              { id: 'noti', name: 'notification', sub: 'ALIVE', cls: '' }
+            ],
+            bannerClass: '',
+            tag: 'Bước 1 · Pre-crash',
+            msg: '1. Chuyến đi đang chạy trên đường (IN_PROGRESS), tiền đã tạm giữ AUTHORIZED tại payment-db.',
+            rows: [
+              ['trips.status', 'IN_PROGRESS', 'Qua điểm Pivot'],
+              ['payment-service', 'RUNNING', 'Kết nối bình thường với RabbitMQ'],
+              ['Queue payment.commands', '0 messages Ready', '—']
+            ],
+            explain: 'Đây là trạng thái ngay trước khi kịch bản sự cố E03 kích hoạt việc tắt ngang container payment-service.',
+            code: '// Kiểm tra trước khi kill:\n// trips.status === "IN_PROGRESS"\n// payments.status === "AUTHORIZED"'
+          },
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: 'ALIVE', cls: '' },
+              { id: 'outbox', name: 'trip-db (outbox)', sub: 'PostgreSQL', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'payment.commands', cls: '' },
+              { id: 'pay', name: 'payment-service', sub: '💀 KILLED', cls: 'crashed' },
+              { id: 'paydb', name: 'payment-db', sub: 'PostgreSQL', cls: '' },
+              { id: 'noti', name: 'notification', sub: 'ALIVE', cls: '' }
+            ],
+            bannerClass: 'danger',
+            tag: 'Bước 2 · Crash Simulation',
+            msg: '2. SỰ CỐ: Admin chạy script kill đột ngột container payment-service (docker compose kill payment-service)!',
+            rows: [
+              ['payment-service', '💀 DEAD (Exit 137)', 'Không thể nhận HTTP hay AMQP'],
+              ['api-gateway / UI', 'Vẫn hoạt động bình thường', 'Không ảnh hưởng tới các service khác'],
+              ['Queue payment.commands', '0 consumers', 'Queue vẫn tồn tại nhờ durable: true']
+            ],
+            explain: 'Lỗi thuộc dạng Crash-Recovery (Chương 8): tiến trình payment-service biến mất hoàn toàn giữa luồng nghiệp vụ.',
+            code: '# Lệnh demo thực tế (Bước 7 trong 9 bước demo):\npowershell -ExecutionPolicy Bypass -File scripts/kill-service.ps1 payment-service'
+          },
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: '200 OK!', cls: 'active-src' },
+              { id: 'outbox', name: 'trip-db (outbox)', sub: 'PENDING → SENT', cls: 'active-dst' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'payment.commands', cls: '' },
+              { id: 'pay', name: 'payment-service', sub: '💀 DEAD', cls: 'crashed' },
+              { id: 'paydb', name: 'payment-db', sub: 'Chưa trừ tiền', cls: '' },
+              { id: 'noti', name: 'notification', sub: 'trip.completed', cls: 'active-dst' }
+            ],
+            bannerClass: 'warn',
+            tag: 'Bước 3 · Graceful Degrade',
+            msg: '3. Tài xế vẫn bấm Complete thành công (HTTP 200)! Trip lên COMPLETED (CAPTURE_PENDING), ghi Outbox.',
+            rows: [
+              ['POST /trips/:id/complete', 'HTTP 200 OK', 'Tài xế KHÔNG gặp lỗi 500/503!'],
+              ['trips.status', 'COMPLETED', 'payment_status = CAPTURE_PENDING'],
+              ['trip-db outbox', 'payment.capture (PENDING)', 'Ghi cùng 1 TX ACID với UPDATE trips']
+            ],
+            explain: 'Nhờ kiến trúc Event-Driven + Transactional Outbox, trip-service không gọi HTTP sang payment-service nên không bị chết dây chuyền.',
+            code: 'UPDATE trips SET status=\'COMPLETED\', payment_status=\'CAPTURE_PENDING\' WHERE id=$1;\nINSERT INTO outbox (exchange, routing_key, envelope) VALUES (\'ride.commands\', \'payment.capture\', ...);\nCOMMIT; -- Thành công 100% dù payment-service đang sập!'
+          },
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: 'COMPLETED', cls: '' },
+              { id: 'outbox', name: 'trip-db (outbox)', sub: 'SENT', cls: 'active-src' },
+              { id: 'mq', name: 'RabbitMQ', sub: '📥 1 Msg Ready (Disk)', cls: 'active-dst' },
+              { id: 'pay', name: 'payment-service', sub: '💀 DEAD', cls: 'crashed' },
+              { id: 'paydb', name: 'payment-db', sub: 'AUTHORIZED', cls: '' },
+              { id: 'noti', name: 'notification', sub: 'ALIVE', cls: '' }
+            ],
+            bannerClass: 'warn',
+            tag: 'Bước 4 · Store & Forward',
+            msg: '4. Outbox Poller đẩy payment.capture vào RabbitMQ: Message nằm chờ bền vững trên đĩa (persistent: true)!',
+            rows: [
+              ['Queue payment.commands', '1 Message Ready', 'Nhìn thấy trực tiếp trên RabbitMQ UI :15672'],
+              ['Độ bền dữ liệu', 'durable + persistent', 'Lưu trên volume rabbit-data (dù restart MQ cũng còn)'],
+              ['Trạng thái chuyến', 'COMPLETED (CAPTURE_PENDING)', 'Hệ thống chờ Forward Recovery']
+            ],
+            explain: 'Đây là giao tiếp bất đồng bộ bền vững (Persistent Async - Chương 4) kết hợp Failure Transparency (Chương 1 & 8).',
+            code: '// src/common/src/outbox.ts (chạy mỗi 500ms)\nawait channelWrapper.publish(row.exchange, row.routing_key, payload, {\n  persistent: true, contentType: "application/json"\n}); // Publisher Confirm OK → UPDATE outbox SET status=\'SENT\''
+          },
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: 'Đợi reply', cls: '' },
+              { id: 'outbox', name: 'trip-db (outbox)', sub: 'SENT', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'Đẩy msg → Pay', cls: 'active-src' },
+              { id: 'pay', name: 'payment-service', sub: '♻ RESTARTED', cls: 'active-dst' },
+              { id: 'paydb', name: 'payment-db', sub: 'CAPTURED!', cls: 'active-dst' },
+              { id: 'noti', name: 'notification', sub: 'ALIVE', cls: '' }
+            ],
+            bannerClass: 'info',
+            tag: 'Bước 5 · Auto Resume',
+            msg: '5. Khởi động lại payment-service: Tự kết nối RabbitMQ, lấy tin payment.capture, trừ tiền CAPTURED & gửi reply!',
+            rows: [
+              ['Lệnh khôi phục', 'docker compose up -d payment-service', 'Bước 9 trong 9 bước demo'],
+              ['payment-db', 'AUTHORIZED → CAPTURED', 'Inbox processed_messages + Outbox payment.captured'],
+              ['AMQP ACK', 'noAck: false (ACK sau COMMIT)', 'Đảm bảo Invariant I07']
+            ],
+            explain: 'Ngay khi container sống lại, nó tự tiêu thụ message còn tồn trong payment.commands, kiểm tra processed_messages, thu tiền đúng 1 lần rồi mới ACK.',
+            code: 'INSERT INTO processed_messages (event_id) VALUES ($1) ON CONFLICT DO NOTHING;\nUPDATE payments SET status=\'CAPTURED\' WHERE trip_id=$1 AND status=\'AUTHORIZED\';\nINSERT INTO outbox (..., routing_key=\'trip.replies\', type=\'payment.captured\');\nCOMMIT; channel.ack(message);'
+          },
+          {
+            actors: [
+              { id: 'trip', name: 'trip-service', sub: 'PAID ✅', cls: 'active-dst' },
+              { id: 'outbox', name: 'trip-db', sub: 'COMPLETED', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: '0 Ready', cls: '' },
+              { id: 'pay', name: 'payment-service', sub: 'CAPTURED ✅', cls: '' },
+              { id: 'paydb', name: 'payment-db', sub: 'CAPTURED', cls: '' },
+              { id: 'noti', name: 'notification', sub: 'trip.paid ✅', cls: 'active-dst' }
+            ],
+            bannerClass: 'success',
+            tag: 'Bước 6 · Eventual Consistency',
+            msg: '6. Hệ thống hội tụ hoàn hảo: Trip tự động nhảy từ COMPLETED → PAID, gửi thông báo trip.paid!',
+            rows: [
+              ['trips.status', 'PAID (saga_status=COMPLETED)', 'Khách & Tài xế không mất giao dịch nào'],
+              ['Queue payment.commands', '0 Ready', 'Hết tồn đọng'],
+              ['Notifications', 'trip.paid (đúng 1 lần)', 'Cả Passenger và Driver đều thấy cập nhật trên UI']
+            ],
+            explain: 'Sau sự cố tạm thời, toàn bộ hệ thống tự đồng bộ về trạng thái nhất quán cuối cùng (Eventual Consistency) mà không cần bất kỳ thao tác sửa DB thủ công nào.',
+            code: '// PASS E03: Toàn bộ kiểm chứng tự động tại tests/e2e/scenarios.ts (E03)'
+          }
+        ],
+        lease: [
+          {
+            actors: [
+              { id: 'm1', name: 'matching-service #1', sub: 'Lease Holder', cls: 'active-src' },
+              { id: 'mdb', name: 'matching-db', sub: 'RESERVING', cls: 'active-dst' },
+              { id: 'm2', name: 'matching-service-2', sub: 'Idle / Polling', cls: '' },
+              { id: 'drv', name: 'driver-service', sub: 'RESERVED (R1)', cls: 'active-dst' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'Retry 1s/5s/15s', cls: '' },
+              { id: 'trip', name: 'trip-service', sub: 'SEARCHING', cls: '' }
+            ],
+            bannerClass: '',
+            tag: 'Bước 1 · Pre-persist R1',
+            msg: '1. matching #1 giữ Lease 15s (claim_token=C1), lưu TRƯỚC reservation_id=R1 xuống DB rồi gọi /reserve thành công!',
+            rows: [
+              ['match_attempts.status', 'RESERVING', 'candidate_driver_id=D, reservation_id=R1'],
+              ['Lease', 'claimed_until = t + 15s', 'claim_token = C1, claimed_by = matching-service'],
+              ['driver-db', 'RESERVED (tripId, R1)', 'Tài xế D đã bị khóa bên Driver']
+            ],
+            explain: 'Quy tắc vàng chống mồ côi tài xế: Phải COMMIT candidate_driver_id và reservation_id xuống matching-db TRƯỚC khi bắn request HTTP /reserve sang Driver.',
+            code: 'const reservationId = row.reservation_id ?? randomUUID();\nUPDATE match_attempts SET status=\'RESERVING\', candidate_driver_id=$4, reservation_id=$5\nWHERE trip_id=$1 AND attempt=$2 AND claim_token=$3;\n// Sau đó mới gọi POST /internal/drivers/:id/reserve'
+          },
+          {
+            actors: [
+              { id: 'm1', name: 'matching-service #1', sub: '💀 CRASHED', cls: 'crashed' },
+              { id: 'mdb', name: 'matching-db', sub: 'RESERVING (R1)', cls: '' },
+              { id: 'm2', name: 'matching-service-2', sub: 'Chờ hết Lease', cls: '' },
+              { id: 'drv', name: 'driver-service', sub: 'RESERVED (R1)', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: '—', cls: '' },
+              { id: 'trip', name: 'trip-service', sub: 'SEARCHING', cls: '' }
+            ],
+            bannerClass: 'danger',
+            tag: 'Bước 2 · Worker #1 Crash',
+            msg: '2. matching #1 BỊ KILL ngay sau khi Driver đã reserve xong, trước khi kịp báo matching.driver_reserved về Trip!',
+            rows: [
+              ['matching #1', '💀 DEAD', 'Chưa kịp ghi outbox matching.driver_reserved'],
+              ['driver D', 'RESERVED (R1)', 'Có nguy cơ bị kẹt nếu worker mới chọn người khác'],
+              ['match_attempts', 'status = RESERVING', 'Vẫn còn lưu R1 và D trong matching-db!']
+            ],
+            explain: 'Nếu lúc này hệ thống chọn bừa 1 tài xế mới với R2, tài xế D sẽ bị mồ côi 30 giây! Nhưng may mắn là R1 đã được lưu bền vững trên đĩa.',
+            code: '// Tình huống Crash Window:\n// HTTP POST /reserve vừa trả 200 OK -> Process #1 sập trước khi chạy TX update RESERVED!'
+          },
+          {
+            actors: [
+              { id: 'm1', name: 'matching-service #1', sub: '💀 DEAD', cls: 'crashed' },
+              { id: 'mdb', name: 'matching-db', sub: 'claimed_until < now()', cls: 'active-dst' },
+              { id: 'm2', name: 'matching-service-2', sub: 'Takeover (C2)', cls: 'active-src' },
+              { id: 'drv', name: 'driver-service', sub: '200 OK (Idempotent)', cls: 'active-dst' },
+              { id: 'mq', name: 'RabbitMQ', sub: '—', cls: '' },
+              { id: 'trip', name: 'trip-service', sub: 'SEARCHING', cls: '' }
+            ],
+            bannerClass: 'warn',
+            tag: 'Bước 3 · Lease Expiry (15s)',
+            msg: '3. Sau 15 giây Lease hết hạn: matching-service-2 tự động tiếp quản (C2), dùng lại ĐÚNG R1 gọi lại /reserve!',
+            rows: [
+              ['Worker #2', 'Chiếm Lease claim_token=C2', 'Nhờ SELECT ... FOR UPDATE SKIP LOCKED'],
+              ['Ứng viên chọn lại', 'candidates = [D] (từ DB)', 'Không đi tìm danh sách tài xế khác!'],
+              ['POST /reserve (D, R1)', 'HTTP 200 (RESERVE_IDEMPOTENT)', 'Driver nhận ra trùng (tripId, R1) → trả 200 OK ngay!']
+            ],
+            explain: 'Nhờ tính chất Idempotent của /reserve khi trùng (driverId, tripId, reservationId), matching-service-2 nối lại đúng phiên giữ chỗ mà #1 bỏ dở.',
+            code: 'if (row.candidate_driver_id && row.reservation_id) {\n  candidates = [{ id: row.candidate_driver_id }]; // Dùng lại R1 cũ!\n}\n// Tại driver-service: (currentTripId === tripId && reservationId === R1) -> 200 OK!'
+          },
+          {
+            actors: [
+              { id: 'm1', name: 'matching-service #1', sub: 'Nếu tỉnh dậy (C1)', cls: 'crashed' },
+              { id: 'mdb', name: 'matching-db', sub: 'RESERVED (C2)', cls: 'active-dst' },
+              { id: 'm2', name: 'matching-service-2', sub: 'Commit C2 ✅', cls: 'active-src' },
+              { id: 'drv', name: 'driver-service', sub: 'RESERVED', cls: '' },
+              { id: 'mq', name: 'RabbitMQ', sub: 'trip.replies', cls: 'active-dst' },
+              { id: 'trip', name: 'trip-service', sub: 'DRIVER_ASSIGNED', cls: 'active-dst' }
+            ],
+            bannerClass: 'success',
+            tag: 'Bước 4 · Fencing C2',
+            msg: '4. matching #2 cập nhật RESERVED (WHERE claim_token=C2) & gửi reply. Nếu #1 có tỉnh dậy cũng bị chặn!',
+            rows: [
+              ['Fencing Token', 'WHERE claim_token = $3', 'C1 đã hết hiệu lực, mọi ghi đè từ #1 đều rowCount = 0'],
+              ['trip-service', 'DRIVER_ASSIGNED', 'Hoàn tất tìm xe mượt mà bất chấp 1 container sập']
+            ],
+            explain: 'Cơ chế claim_token ngăn chặn Split-Brain nếu container #1 thực ra không chết mà chỉ bị treo mạng/GC quá 15 giây.',
+            code: 'UPDATE match_attempts SET status=\'RESERVED\', claimed_until=NULL\nWHERE trip_id=$1 AND attempt=$2 AND claim_token=$3 AND status=\'RESERVING\';'
+          },
+          {
+            actors: [
+              { id: 'm1', name: 'Consumer', sub: 'Error caught', cls: 'active-src' },
+              { id: 'mdb', name: 'PostgreSQL', sub: 'ROLLBACK', cls: '' },
+              { id: 'm2', name: 'Retry 1s/5s/15s', sub: 'x-retry-count', cls: 'active-dst' },
+              { id: 'drv', name: 'Dead-Letter (.dlq)', sub: 'Max 3 / Schema err', cls: 'crashed' },
+              { id: 'mq', name: 'RabbitMQ DLX', sub: 'Per-Queue TTL', cls: 'active-dst' },
+              { id: 'trip', name: 'Inbox Dedup', sub: 'processed_messages', cls: '' }
+            ],
+            bannerClass: 'info',
+            tag: 'Bước 5 · Bounded Retry & DLQ',
+            msg: '5. Song song đó, mọi lỗi consumer tạm thời đi qua 3 tầng Retry (1s → 5s → 15s) rồi mới vào .dlq!',
+            rows: [
+              ['Tại sao không nack(requeue=true)?', 'Tránh Tight Loop 100% CPU', 'Dùng Per-Queue TTL + Dead-Letter Exchange (DLX)'],
+              ['Publisher Confirm', 'Publish Retry/DLQ xong mới ACK', 'Không bao giờ đánh rơi message nếu sập giữa chừng'],
+              ['Lỗi Vĩnh viễn', 'ZodError / SyntaxError / >64KB', 'Đẩy thẳng vào <queue>.dlq không retry vô ích']
+            ],
+            explain: 'Khi publish vào .retry.1s / .5s / .15s, RabbitMQ chờ hết TTL sẽ tự động chuyển message về lại main queue. Quá 3 lần thì cách ly sang .dlq.',
+            code: 'const target = permanent || count >= 3 ? `${queue}.dlq` : `${queue}.retry.${[1, 5, 15][count]}s`;\nawait republish(target, message, { ...headers, retryCount: count + 1 });\nchannel.ack(message); // Chỉ ACK bản gốc SAU KHI Broker confirm đã nhận bản retry!'
+          }
+        ]
+      };
+
+      let crashMode = 'e03', crashIdx = 0, crashTimer = null;
+
+      function renderCrash() {
+        const steps = crashScenarios[crashMode];
+        const s = steps[crashIdx];
+        document.getElementById('crashCounter').textContent = `Bước ${crashIdx + 1} / ${steps.length}`;
+        document.getElementById('crashMsg').textContent = s.msg;
+        document.getElementById('crashTag').textContent = s.tag;
+        document.getElementById('crashBanner').className = 'packet-banner ' + s.bannerClass;
+        document.getElementById('crashExplainText').textContent = s.explain;
+        document.getElementById('crashCode').textContent = s.code;
+
+        document.getElementById('crashActors').innerHTML = s.actors.map((a) =>
+          `<div class="actor-box ${a.cls}"><div class="actor-name">${a.name}</div><div class="actor-sub">${a.sub}</div></div>`
+        ).join('');
+
+        document.getElementById('crashTableBody').innerHTML = s.rows.map(([a, b, c]) =>
+          `<tr><td><strong>${a}</strong></td><td><span class="state-val">${b}</span></td><td>${c}</td></tr>`
+        ).join('');
+
+        document.getElementById('crashPrev').disabled = crashIdx === 0;
+        document.getElementById('crashNext').disabled = crashIdx === steps.length - 1;
+      }
+
+      function stopCrashAuto() {
+        if (crashTimer) { clearInterval(crashTimer); crashTimer = null; document.getElementById('crashAuto').textContent = '⏯ Auto'; }
+      }
+
+      document.querySelectorAll('[data-crash-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopCrashAuto();
+          crashMode = btn.dataset.crashMode;
+          crashIdx = 0;
+          document.querySelectorAll('[data-crash-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderCrash();
+        });
+      });
+      document.getElementById('crashReset').addEventListener('click', () => { stopCrashAuto(); crashIdx = 0; renderCrash(); });
+      document.getElementById('crashPrev').addEventListener('click', () => { stopCrashAuto(); if (crashIdx > 0) { crashIdx--; renderCrash(); } });
+      document.getElementById('crashNext').addEventListener('click', () => {
+        stopCrashAuto();
+        if (crashIdx < crashScenarios[crashMode].length - 1) { crashIdx++; renderCrash(); }
+      });
+      document.getElementById('crashAuto').addEventListener('click', () => {
+        if (crashTimer) { stopCrashAuto(); return; }
+        document.getElementById('crashAuto').textContent = '⏸ Dừng';
+        crashTimer = setInterval(() => {
+          if (crashIdx < crashScenarios[crashMode].length - 1) { crashIdx++; renderCrash(); }
+          else stopCrashAuto();
+        }, 2000);
+      });
+      renderCrash();
+
+      /* ================= 6. SLIDE 7 COPY COMMANDS ================= */
+      document.querySelectorAll('.copy-cmd').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.dataset.cmd;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(() => {
+              const old = btn.textContent;
+              btn.textContent = '✓ Copied';
+              setTimeout(() => { btn.textContent = old; }, 1200);
+            }).catch(() => {});
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
