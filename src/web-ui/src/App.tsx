@@ -83,11 +83,21 @@ export function App() {
           id = current.trip?.id ?? null;
         }
         if (id) {
-          const current = await api<Trip>(`/trips/${id}`, session!.accessToken);
-          if (active) { setTrip(current); setTripId(id); }
-          if (['COMPLETED', 'PAID'].includes(current.status)) {
-            const currentPayment = await api<Payment>(`/payments/${id}`, session!.accessToken);
-            if (active) setPayment(currentPayment);
+          try {
+            const current = await api<Trip>(`/trips/${id}`, session!.accessToken);
+            if (active) { setTrip(current); setTripId(id); }
+            if (session!.user.role === 'PASSENGER' && ['COMPLETED', 'PAID', 'CANCELLED'].includes(current.status)) {
+              try {
+                const currentPayment = await api<Payment>(`/payments/${id}`, session!.accessToken);
+                if (active) setPayment(currentPayment);
+              } catch (payError) {
+                if (!(payError instanceof ApiError && payError.status === 404)) throw payError;
+              }
+            }
+          } catch (tripError) {
+            if (session!.user.role === 'DRIVER' && tripError instanceof ApiError && tripError.status === 404) {
+              if (active) { setTrip(null); setTripId(null); setPayment(null); }
+            } else throw tripError;
           }
         }
       } catch (error) { errors.push(error); }
@@ -127,6 +137,11 @@ export function App() {
       <label>Mật khẩu<input type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={8} maxLength={72} value={password} onChange={e => setPassword(e.target.value)} /></label>
       {register && <><label>Họ tên<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></label><label>Vai trò<select value={role} onChange={e => setRole(e.target.value)}><option value="PASSENGER">Hành khách</option><option value="DRIVER">Tài xế</option></select></label></>}
       <button disabled={busy}>{register ? 'Tạo tài khoản' : 'Đăng nhập'}</button><button disabled={busy} type="button" onClick={() => setRegister(!register)}>{register ? 'Về đăng nhập' : 'Đăng ký mới'}</button>
+      {!register && <p className="location-hint">Chọn nhanh tài khoản demo:<br />
+        {[['Khách 1', 'passenger1@demo.local'], ['Khách 2', 'passenger2@demo.local'], ['Tài xế 1', 'driver@demo.local'], ['Tài xế 2', 'driver2@demo.local']].map(([label, demoEmail]) => (
+          <button key={demoEmail} type="button" disabled={busy} className="demo-pick" onClick={() => { setEmail(demoEmail); setPassword('DemoPass123!'); }}>{label}</button>
+        ))}
+      </p>}
     </form> : <><p>{session.user.name} · {session.user.role} <button onClick={logout}>Đăng xuất</button></p>
       {session.user.role !== 'ADMIN' && <section><h2>{session.user.role === 'DRIVER' ? 'Vị trí tài xế' : 'Đặt chuyến'}</h2>
         {driver && <p>Trạng thái tài xế: {driver.status}</p>}
@@ -160,7 +175,12 @@ export function App() {
         {trip ? <><p>Mã chuyến: {trip.id}</p><p>Trạng thái: {labels[trip.status] ?? trip.status}</p><p>Giá cước: {money(trip.quotedFare)}</p><p>Thanh toán: {payment?.status ?? trip.paymentStatus ?? 'Chưa hoàn tất'}{payment && ` · ${money(payment.amount)}`}</p><p>Correlation ID: {trip.correlationId}</p>
           {(session.user.role === 'PASSENGER' ? !['IN_PROGRESS', 'COMPLETED', 'PAID', 'CANCELLED', 'COMPENSATING'].includes(trip.status) ? ['cancel'] : [] : session.user.role === 'DRIVER' ? driverActions : []).map(command => <button key={command} disabled={busy} onClick={() => void action(async () => {
             await api(`/trips/${trip.id}/${command}`, session.accessToken, 'POST', {});
-            setTrip(await api<Trip>(`/trips/${trip.id}`, session.accessToken));
+            if (command === 'reject') {
+              setTrip(null); setTripId(null); setPayment(null);
+              setMessage('Đã từ chối chuyến đi.');
+            } else {
+              setTrip(await api<Trip>(`/trips/${trip.id}`, session.accessToken));
+            }
           })}>{({ cancel: 'Hủy chuyến', accept: 'Nhận chuyến', reject: 'Từ chối', start: 'Bắt đầu', complete: 'Hoàn thành' } as Record<string, string>)[command]}</button>)}</> : <p>Chưa có chuyến.</p>}
       </section><section><h2>Thông báo</h2>{notifications.length ? notifications.map(n => <p key={n.id}>{notificationLabels[n.type] ?? n.type} · {n.tripId}</p>) : <p>Chưa có thông báo.</p>}</section>
     </>}{message && <p role="status" className="message">{message}</p>}{pollError && <p role="status" className="message">{pollError}</p>}

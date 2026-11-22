@@ -131,7 +131,7 @@ npm.cmd run up
 
 | Thành phần | URL | Thông tin đăng nhập |
 | :--- | :--- | :--- |
-| **Web UI (React)** | http://localhost:3000 | **Passenger 1:** `passenger1@demo.local` / `DemoPass123!`<br>**Passenger 2:** `passenger2@demo.local` / `DemoPass123!`<br>**Driver:** `driver@demo.local` / `DemoPass123!` |
+| **Web UI (React)** | http://localhost:3000 | **Passenger 1:** `passenger1@demo.local` / `DemoPass123!`<br>**Passenger 2:** `passenger2@demo.local` / `DemoPass123!`<br>**Driver 1:** `driver@demo.local` / `DemoPass123!`<br>**Driver 2:** `driver2@demo.local` / `DemoPass123!` |
 | **API Gateway** | http://localhost:8080/health | Điểm vào REST API duy nhất |
 | **RabbitMQ Management** | http://localhost:15672 | User `ride`, mật khẩu lấy biến `RABBITMQ_PASSWORD` trong `.env` |
 

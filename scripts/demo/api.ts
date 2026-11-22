@@ -16,7 +16,8 @@ export async function api(path: string, options: RequestInit = {}, token?: strin
 export const accounts = [
   { email: 'passenger1@demo.local', name: 'Passenger 1', role: 'PASSENGER', password: 'DemoPass123!' },
   { email: 'passenger2@demo.local', name: 'Passenger 2', role: 'PASSENGER', password: 'DemoPass123!' },
-  { email: 'driver@demo.local', name: 'Driver', role: 'DRIVER', password: 'DemoPass123!' }
+  { email: 'driver@demo.local', name: 'Driver', role: 'DRIVER', password: 'DemoPass123!' },
+  { email: 'driver2@demo.local', name: 'Driver 2', role: 'DRIVER', password: 'DemoPass123!' }
 ];
 export async function login(index = 0) {
   const { email, password } = accounts[index];
